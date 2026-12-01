@@ -22,7 +22,7 @@ A trip is kept only when the live ETA is still reachable on foot. Missing ETAs a
 
 ## Operating Context
 
-The passenger uses the page outdoors or on the way to a stop. The review copy of this phase is the public preview. When the generated stop index is absent, the committed Central–Admiralty sample is the data the page shows.
+The passenger uses the page outdoors or on the way to a stop. The review copy of this phase is the public preview. Origin starts as the live location when the browser can provide one. Destination search remembers recent and bookmarked places on the device. When the generated stop index is absent, bus and green-minibus stops still come from the committed Central–Admiralty sample. Heavy rail uses the public MTR station network and live next-train times. If those live calls fail, the page falls back to the labeled sample times for Central and Admiralty.
 
 ## Capabilities and Constraints
 
@@ -39,7 +39,7 @@ The name is HK Smart Transit. The interface is a minimal, no-ads transit tool: P
 
 ## Evidence on Hand
 
-The committed sample in `data/transit/demo-index.json` is Central to Admiralty, with sample departures. Do not invent live operator results when that sample is what the page is using. Say that the times are sample times for Central and Admiralty.
+The committed sample in `data/transit/demo-index.json` is Central to Admiralty, with sample departures. Do not invent live operator results when that sample is what the page is using. Say that the times are sample times for Central and Admiralty. A live answer can still be limited to that bus corridor; say so, and do not pretend a city-wide bus comparison was made.
 
 ## Product Principles
 

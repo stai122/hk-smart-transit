@@ -123,7 +123,7 @@ function collectStops(catalog: TransitCatalog, query: NearbyQuery): Candidate[] 
 
 export async function queryNearby(
   query: NearbyQuery,
-  deps: EtaDeps,
+  deps: EtaDeps & { etaSource?: "live" | "sample" },
 ): Promise<{ status: number; body: NearbyApiResponse | { error: string } }> {
   if (!deps.catalog) {
     return {
@@ -164,7 +164,8 @@ export async function queryNearby(
       origin: query.origin,
       radiusM: query.radiusM,
       indexGeneratedAt: catalog.index.generatedAt,
-      sample: catalog.index.source === "demo",
+      sample: catalog.index.source === "demo" && deps.etaSource !== "live",
+      live: deps.etaSource === "live" ? true : undefined,
       stops,
       errors,
     },

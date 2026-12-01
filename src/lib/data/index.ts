@@ -11,6 +11,7 @@ export type {
   TransitCatalog,
 } from "./catalog";
 export { demoIndexPath, loadTransitCatalog, readTransitIndex, transitIndexPath } from "./load";
+export { mtrNetworkCatalog, mtrNetworkSection, surfaceCatalog } from "./mtr-network";
 export { emptyTransitIndex } from "./types";
 export type {
   IndexCtbVariant,

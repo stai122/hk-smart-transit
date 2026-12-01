@@ -2,7 +2,7 @@ import { connection } from "next/server";
 
 import { parseNearbyQuery, queryNearby } from "@/lib/api/nearby-query";
 import { loadTransitCatalog } from "@/lib/data";
-import { operatorsFor } from "@/lib/data/demo-clients";
+import { ctbClient, gmbClient, kmbLwbClient, mtrClient } from "@/lib/transit-apis";
 
 export async function GET(request: Request) {
   await connection();
@@ -15,7 +15,11 @@ export async function GET(request: Request) {
   const result = await queryNearby(parsed.query, {
     now,
     catalog,
-    ...operatorsFor(catalog, now),
+    kmb: kmbLwbClient,
+    ctb: ctbClient,
+    mtr: mtrClient,
+    gmb: gmbClient,
+    etaSource: "live",
   });
   return Response.json(result.body, { status: result.status, headers: noStore() });
 }

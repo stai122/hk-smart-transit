@@ -68,4 +68,6 @@ test("walk distance and minutes format for the map chip", () => {
   assert.equal(formatWalkDistance(1400), "1.4 公里");
   assert.equal(formatWalkMinutes(0.4), "<1 分鐘");
   assert.equal(formatWalkMinutes(6.2), "6 分鐘");
+  assert.equal(formatWalkMinutes(240), "4 小時");
+  assert.equal(formatWalkMinutes(241), "4 小時 1 分鐘");
 });

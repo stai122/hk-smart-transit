@@ -57,8 +57,16 @@ export interface PlanApiResponse {
   origin: GeoPoint;
   destination: GeoPoint;
   indexGeneratedAt: string;
-  /** True when the committed sample index is in use. */
+  /** True when the committed sample departures are in use. */
   sample?: boolean;
+  /** True when the journeys were ranked from live operator ETAs. */
+  live?: boolean;
+  /**
+   * How much of the bus and green-minibus network could be searched.
+   * `sample-corridor` is the committed Central–Admiralty stops.
+   * `none` means this answer is heavy rail only.
+   */
+  surface?: "full" | "sample-corridor" | "none";
   /**
    * Straight-line walk for the whole trip, buffers included, with no ride.
    * It is not a ranked journey.
