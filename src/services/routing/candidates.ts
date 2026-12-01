@@ -31,6 +31,14 @@ export interface BoardingPoint {
   walkMin: number;
 }
 
+/** A stop on the indexed direction that has a real coordinate. */
+export interface IndexedRouteStop {
+  stopId: string;
+  seq: number;
+  name: LocalizedText;
+  location: GeoPoint;
+}
+
 export interface SurfaceCandidate {
   kind: "surface";
   family: "kmb" | "ctb" | "gmb";
@@ -38,6 +46,8 @@ export interface SurfaceCandidate {
   board: BoardingPoint;
   alight: BoardingPoint;
   path: GeoPoint[];
+  /** Every placed stop on this direction, including stops before and after the ride. */
+  stops: IndexedRouteStop[];
   rideMin: number;
   destinationLabel: LocalizedText;
   estimateMin: number;
@@ -52,6 +62,8 @@ export interface MtrRide {
   board: BoardingPoint;
   alight: BoardingPoint;
   path: GeoPoint[];
+  /** Every placed station on this direction. */
+  stops: IndexedRouteStop[];
   rideMin: number;
 }
 
@@ -76,6 +88,7 @@ interface Pair {
   board: BoardingPoint;
   alight: BoardingPoint;
   path: GeoPoint[];
+  stops: IndexedRouteStop[];
   rideMin: number;
   score: number;
 }
@@ -139,6 +152,14 @@ function rideMinutes(points: readonly (GeoPoint | null)[], metresPerMin: number)
   return Math.max(1, minutes);
 }
 
+function placedStops(chain: readonly ChainStop[]): IndexedRouteStop[] {
+  return chain.flatMap((stop) =>
+    stop.location
+      ? [{ stopId: stop.stopId, seq: stop.seq, name: stop.name, location: stop.location }]
+      : [],
+  );
+}
+
 function bestPair(
   chain: readonly ChainStop[],
   origins: Map<string, BoardingPoint>,
@@ -168,10 +189,28 @@ function bestPair(
         continue;
       }
       const path = slice.flatMap((stop) => (stop.location ? [stop.location] : []));
+      const stops = placedStops(chain);
       best = {
         board: { ...origin, seq: boardStop.seq, name: boardStop.name },
         alight: { ...dest, seq: alightStop.seq, name: alightStop.name },
         path: path.length > 0 ? path : [origin.location, dest.location],
+        stops:
+          stops.length > 0
+            ? stops
+            : [
+                {
+                  stopId: boardStop.stopId,
+                  seq: boardStop.seq,
+                  name: boardStop.name,
+                  location: origin.location,
+                },
+                {
+                  stopId: alightStop.stopId,
+                  seq: alightStop.seq,
+                  name: alightStop.name,
+                  location: dest.location,
+                },
+              ],
         rideMin,
         score,
       };
@@ -231,6 +270,7 @@ function surfaceCandidates(catalog: TransitCatalog, origin: GeoPoint, destinatio
         board: pair.board,
         alight: pair.alight,
         path: pair.path,
+        stops: pair.stops,
         rideMin: pair.rideMin,
         destinationLabel: visit.variant.destination,
         estimateMin: pair.score,
@@ -273,6 +313,7 @@ function surfaceCandidates(catalog: TransitCatalog, origin: GeoPoint, destinatio
         board: pair.board,
         alight: pair.alight,
         path: pair.path,
+        stops: pair.stops,
         rideMin: pair.rideMin,
         destinationLabel: variant.destination,
         estimateMin: pair.score,
@@ -320,6 +361,7 @@ function surfaceCandidates(catalog: TransitCatalog, origin: GeoPoint, destinatio
         board: pair.board,
         alight: pair.alight,
         path: pair.path,
+        stops: pair.stops,
         rideMin: pair.rideMin,
         destinationLabel: direction.destination,
         estimateMin: pair.score,
@@ -361,6 +403,7 @@ function toRide(
     board: pair.board,
     alight: pair.alight,
     path: pair.path,
+    stops: pair.stops,
     rideMin: pair.rideMin,
   };
 }

@@ -18,7 +18,7 @@ import type { LatLngExpression } from "leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-import type { GeoPoint, Operator, RouteIdentity } from "@/lib/types";
+import type { GeoPoint, Operator, PlanStopRole, RouteIdentity } from "@/lib/types";
 import { liveLocationLayers, type LiveFix } from "@/lib/maps/locate";
 
 import { framePadding } from "./frame";
@@ -39,6 +39,8 @@ export interface MapPin {
   route: RouteIdentity | null;
   name: string;
   location: GeoPoint;
+  /** Set for stops on the selected route. Nearby pins leave this empty. */
+  role?: PlanStopRole;
 }
 
 export interface MapJourney {
@@ -84,6 +86,26 @@ function pinIcon(pin: MapPin, selected: boolean): L.DivIcon {
     iconAnchor: [Math.round(width / 2), 30],
     popupAnchor: [0, -32],
   });
+}
+
+function routeStopIcon(pin: MapPin, selected: boolean): L.DivIcon {
+  const badge = operatorBadge(pin.operator, pin.route);
+  const end = pin.role === "board" || pin.role === "alight";
+  const tag = pin.role === "board" ? "上車" : pin.role === "alight" ? "落車" : "";
+  const width = tag ? 64 : 16;
+  const height = 28;
+  const html = `<span class="route-stop${end ? " is-end" : ""}${selected ? " is-selected" : ""}"><span class="route-stop-dot" style="background:${badge.background}"></span>${tag ? `<span class="route-stop-tag">${tag}</span>` : ""}</span>`;
+  return L.divIcon({
+    className: "route-stop-pin",
+    html,
+    iconSize: [width, height],
+    iconAnchor: [8, 14],
+    popupAnchor: [0, -16],
+  });
+}
+
+function samePlace(left: GeoPoint, right: GeoPoint): boolean {
+  return Math.abs(left.lat - right.lat) < 0.0004 && Math.abs(left.lng - right.lng) < 0.0004;
 }
 
 function MapClick({ onPick }: { onPick?: (point: GeoPoint) => void }) {
@@ -156,7 +178,7 @@ function StopMarker({
   return (
     <Marker
       position={toTuple(pin.location)}
-      icon={pinIcon(pin, selected)}
+      icon={pin.role ? routeStopIcon(pin, selected) : pinIcon(pin, selected)}
       zIndexOffset={selected ? 400 : 0}
       eventHandlers={{
         click: (event) => {
@@ -199,7 +221,8 @@ export function TransitMap({
   onSelectStop,
 }: TransitMapProps) {
   const seen = new Set<string>();
-  const pins = [...stops, ...(journey?.pins ?? [])].filter((pin) => {
+  const journeyPins = journey?.pins ?? [];
+  const pins = [...journeyPins, ...stops].filter((pin) => {
     if (seen.has(pin.id)) {
       return false;
     }
@@ -224,9 +247,16 @@ export function TransitMap({
       <Frame points={frame} />
       {journey?.paths.map((path, index) => (
         <Polyline
+          key={`${journey.id}:${index}:case`}
+          positions={path.points.map((point) => toTuple(point))}
+          pathOptions={{ color: "#0F172A", weight: 9, opacity: 0.45, lineCap: "round", lineJoin: "round" }}
+        />
+      ))}
+      {journey?.paths.map((path, index) => (
+        <Polyline
           key={`${journey.id}:${index}`}
           positions={path.points.map((point) => toTuple(point))}
-          pathOptions={{ color: path.color, weight: 5, opacity: 0.92 }}
+          pathOptions={{ color: path.color, weight: 5, opacity: 0.95, lineCap: "round", lineJoin: "round" }}
         />
       ))}
       {walk ? (
@@ -246,14 +276,14 @@ export function TransitMap({
       ))}
       {liveFix ? <LiveLocation fix={liveFix} /> : null}
       <Pane name="endpoints" style={{ zIndex: 650 }}>
-        {origin && !originIsLive ? (
+        {origin && !originIsLive && !journeyPins.some((pin) => pin.role === "board" && samePlace(pin.location, origin)) ? (
           <Marker
             position={toTuple(origin)}
             icon={endpointIcon("起點", "#2563EB")}
             interactive={false}
           />
         ) : null}
-        {destination ? (
+        {destination && !journeyPins.some((pin) => pin.role === "alight" && samePlace(pin.location, destination)) ? (
           <Marker
             position={toTuple(destination)}
             icon={endpointIcon("終點", "#0F172A")}

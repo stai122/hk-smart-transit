@@ -16,6 +16,18 @@
         "name": { "en": "Admiralty (Queensway)", "tc": "金鐘（金鐘道）", "sc": "金钟（金钟道）" },
         "lat": 22.2784,
         "lng": 114.1652
+      },
+      {
+        "id": "A9069A17B1474D76",
+        "name": { "en": "STATUE SQUARE", "tc": "皇后像廣場", "sc": "皇后像广场" },
+        "lat": 22.280854,
+        "lng": 114.159427
+      },
+      {
+        "id": "E74202351AF7F37D",
+        "name": { "en": "LUARD ROAD", "tc": "盧押道", "sc": "卢押道" },
+        "lat": 22.277724,
+        "lng": 114.170967
       }
     ],
     "variants": [
@@ -25,7 +37,7 @@
         "serviceType": 1,
         "origin": { "en": "Central", "tc": "中環", "sc": "中环" },
         "destination": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
-        "stopIds": ["K-CEN", "K-ADM"]
+        "stopIds": ["K-CEN", "A9069A17B1474D76", "K-ADM", "E74202351AF7F37D"]
       },
       {
         "route": "101",
@@ -33,7 +45,7 @@
         "serviceType": 1,
         "origin": { "en": "Central", "tc": "中環", "sc": "中环" },
         "destination": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
-        "stopIds": ["K-CEN", "K-ADM"]
+        "stopIds": ["K-CEN", "A9069A17B1474D76", "K-ADM", "E74202351AF7F37D"]
       }
     ]
   },
@@ -50,6 +62,18 @@
         "name": { "en": "Admiralty Station", "tc": "金鐘站", "sc": "金钟站" },
         "lat": 22.2788,
         "lng": 114.1646
+      },
+      {
+        "id": "001031",
+        "name": { "en": "City Hall, Connaught Road Central", "tc": "大會堂, 干諾道中", "sc": "大会堂, 干诺道中" },
+        "lat": 22.281868,
+        "lng": 114.161532
+      },
+      {
+        "id": "002479",
+        "name": { "en": "Three Pacific Place, Queen's Road East", "tc": "太古廣場三座, 皇后大道東", "sc": "太古广场三座, 皇后大道东" },
+        "lat": 22.277614,
+        "lng": 114.167847
       }
     ],
     "variants": [
@@ -58,7 +82,7 @@
         "direction": "outbound",
         "origin": { "en": "Central", "tc": "中環", "sc": "中环" },
         "destination": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
-        "stopIds": ["C-CEN", "C-ADM"]
+        "stopIds": ["C-CEN", "001031", "C-ADM", "002479"]
       }
     ]
   },

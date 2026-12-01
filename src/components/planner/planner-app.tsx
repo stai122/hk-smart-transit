@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowClockwise, ArrowsLeftRight, Crosshair, PersonSimpleWalk, Warning } from "@phosphor-icons/react";
 
-import type { GeoPoint, NearbyStop, Operator, PlanApiResponse, RealtimeDeparture } from "@/lib/types";
+import type { GeoPoint, NearbyStop, Operator, PlanApiResponse, PlannedJourney, RealtimeDeparture } from "@/lib/types";
+import { routeIdentityKey } from "@/lib/types";
 import { INDEX_NOT_READY } from "@/lib/api/messages";
 import {
   passengerPoint,
@@ -76,6 +77,68 @@ function soonestDeparture(stop: NearbyStop): RealtimeDeparture | null {
     [...stop.departures].sort((left, right) => (left.etaMin ?? 1e9) - (right.etaMin ?? 1e9))[0] ??
     null
   );
+}
+
+function etaText(minutes: readonly (number | null)[]): string | null {
+  const labels = minutes
+    .filter((minute): minute is number => minute !== null && Number.isFinite(minute))
+    .map((minute) => formatWalkMinutes(minute).replace(/ 分鐘$/, ""));
+  if (labels.length === 0) {
+    return null;
+  }
+  return `${labels.join("、")} 分鐘`;
+}
+
+interface DepartureLine {
+  row: RealtimeDeparture;
+  etas: number[];
+}
+
+function linesAtStop(stop: NearbyStop): DepartureLine[] {
+  const lines = new Map<string, DepartureLine>();
+  for (const row of stop.departures) {
+    const key = routeIdentityKey(row.route);
+    const existing = lines.get(key);
+    if (existing) {
+      if (row.etaMin !== null) {
+        existing.etas.push(row.etaMin);
+      }
+      continue;
+    }
+    lines.set(key, { row, etas: row.etaMin === null ? [] : [row.etaMin] });
+  }
+  return [...lines.values()];
+}
+
+interface JourneyGroup {
+  key: string;
+  name: string;
+  walkMin: number;
+  items: PlannedJourney[];
+}
+
+function journeyGroups(items: readonly PlannedJourney[]): JourneyGroup[] {
+  const groups: JourneyGroup[] = [];
+  for (const item of items) {
+    const leg = item.journey.legs[0];
+    const shape = item.geometry[0];
+    if (!leg || !shape) {
+      continue;
+    }
+    const key = `${leg.operator}:${shape.boardStopId}`;
+    const existing = groups.find((group) => group.key === key);
+    if (existing) {
+      existing.items.push(item);
+      continue;
+    }
+    groups.push({
+      key,
+      name: placeName(shape.boardName),
+      walkMin: item.journey.walkToStopMin,
+      items: [item],
+    });
+  }
+  return groups;
 }
 
 export function PlannerApp() {
@@ -322,7 +385,6 @@ export function PlannerApp() {
     item.journey.legs.some((leg) => !hiddenOps.has(leg.operator)),
   );
   const focused = journeys.find((item) => item.journey.id === selectedId) ?? journeys[0] ?? null;
-  const detailOpen = selectedId !== null && focused?.journey.id === selectedId;
   const started = startedId
     ? (allJourneys.find((item) => item.journey.id === startedId) ?? null)
     : (journeys[0] ?? null);
@@ -330,7 +392,11 @@ export function PlannerApp() {
     screen === "depart" && started?.geometry[0] && started.journey.legs[0]
       ? stopPinId(started.journey.legs[0].operator, started.geometry[0].boardStopId)
       : null;
-  const activeStopId = departStopId ?? pickedStopId;
+  const focusedBoardId =
+    focused?.geometry[0] && focused.journey.legs[0]
+      ? stopPinId(focused.journey.legs[0].operator, focused.geometry[0].boardStopId)
+      : null;
+  const activeStopId = pickedStopId ?? departStopId ?? focusedBoardId;
   const drawn = journeyMap(screen === "depart" ? started : focused);
   const timeline = focused ? journeyTimeline(focused) : [];
   const pins = useMemo(() => {
@@ -372,16 +438,21 @@ export function PlannerApp() {
     origin ? `${origin.lat.toFixed(5)},${origin.lng.toFixed(5)}` : "",
     destination ? `${destination.lat.toFixed(5)},${destination.lng.toFixed(5)}` : "",
     picked ? `${picked.location.lat.toFixed(5)},${picked.location.lng.toFixed(5)}` : "",
-    drawn?.pins.map((pin) => `${pin.location.lat.toFixed(5)},${pin.location.lng.toFixed(5)}`).join(";") ?? "",
+    drawn?.paths
+      .flatMap((path) => path.points)
+      .map((point) => `${point.lat.toFixed(5)},${point.lng.toFixed(5)}`)
+      .join(";") ?? "",
   ].join("|");
   const frame = useMemo(() => {
-    if (screen === "plan" && origin && picked && farEnough) {
+    const route = drawn?.paths.flatMap((path) => path.points) ?? [];
+    if (screen === "plan" && origin && picked && farEnough && route.length === 0) {
       return [origin, picked.location];
     }
     return [
       ...(origin ? [origin] : []),
       ...(destination ? [destination] : []),
-      ...(drawn?.pins.map((pin) => pin.location) ?? []),
+      ...route,
+      ...(route.length === 0 ? (drawn?.pins.map((pin) => pin.location) ?? []) : []),
     ];
     // The coordinate key is the frame. Object identity of the same places must not refit the map.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -490,7 +561,6 @@ export function PlannerApp() {
   const alert = visibleError ?? (settled ? refreshNote : null) ?? stopsNote;
   const firstLeg = focused?.journey.legs[0];
   const showingSample = visiblePlan?.sample === true || (stopsSample && !visiblePlan);
-  const detailStop = timeline.find((stop) => stop.id === pickedStopId) ?? timeline[0] ?? null;
   const originLabel = !origin || gpsFollow ? "目前位置" : "已選起點";
   const destinationLabel = destination ? "已選目的地" : "點地圖選目的地";
   const operatorsHidden = hiddenOps.size === OPERATORS.length;
@@ -506,7 +576,7 @@ export function PlannerApp() {
             originIsLive={gpsFollow && liveFix !== null}
             liveFix={liveFix}
             navigateFrom={navigateFrom}
-            stops={pins}
+            stops={drawn ? [] : pins}
             journey={drawn}
             selectedStopId={activeStopId}
             walk={mapWalk}
@@ -543,6 +613,7 @@ export function PlannerApp() {
             sample={visiblePlan?.sample === true}
             missing={settled && !started}
             navigateFrom={navigateFrom}
+            selectedStopId={pickedStopId}
             onBack={backToTrips}
             onHighlightStop={setPickedStopId}
           />
@@ -635,114 +706,119 @@ export function PlannerApp() {
               {visiblePlan && visiblePlan.errors.length > 0 && journeys.length > 0 ? (
                 <p className="status">部分即時班次未返回，以下顯示已取得的時間。</p>
               ) : null}
-              <ol className="journeys">
-                {journeys.map((item) => {
-                  const leg = item.journey.legs[0];
-                  const shape = item.geometry[0];
-                  const current = detailOpen && item.journey.id === focused?.journey.id;
-                  if (!leg) {
-                    return null;
-                  }
-                  return (
-                    <li key={item.journey.id} className="route-card">
-                      <EtaRow
-                        operator={leg.operator}
-                        route={leg.route}
-                        destination={placeName(leg.destinationLabel) || placeName(shape?.alightName)}
-                        stopName={shape ? placeName(shape.boardName) : ""}
-                        etaMin={leg.catchableEtaMin}
-                        signal={visiblePlan?.sample || stopsSample ? "sample" : "live"}
-                        warning={etaWarningFromTags(item.journey.tags)}
-                        pressed={current}
-                        onSelect={() => {
-                          setSelectedId(current ? null : item.journey.id);
-                          setPickedStopId(null);
-                        }}
-                      />
-                      {item.journey.legs.slice(1).map((extra, index) => {
-                        const extraShape = item.geometry[index + 1];
-                        return (
-                          <EtaRow
-                            key={`${item.journey.id}:leg:${index + 1}`}
-                            operator={extra.operator}
-                            route={extra.route}
-                            destination={placeName(extra.destinationLabel) || placeName(extraShape?.alightName)}
-                            stopName={extraShape ? placeName(extraShape.boardName) : "轉車"}
-                            etaMin={extra.catchableEtaMin}
-                            signal={visiblePlan?.sample || stopsSample ? "sample" : "live"}
-                            warning={etaWarningFromTags(extra.tags)}
-                          />
-                        );
-                      })}
-                      {current && detailStop ? (
-                        <div className="route-detail">
-                          <StopTimeline
-                            stops={timeline}
-                            selectedId={pickedStopId}
-                            onSelect={(stop) => setPickedStopId(stop.id)}
-                          />
-                          <NavigateLink
-                            destination={detailStop.location}
-                            stopName={detailStop.name}
-                            origin={navigateFrom}
-                            onHighlight={() => setPickedStopId(detailStop.id)}
-                          />
-                          <p className="walk-hint">地圖虛線是步行方向。按鈕會開啟 Google 地圖步行路線。</p>
-                        </div>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ol>
-              {visibleStops.length > 0 ? (
-                <section className="nearby" aria-label="附近車站">
-                  <h2>附近車站</h2>
-                  <ul>
-                    {visibleStops.map((stop) => {
-                      const id = stopPinId(stop.operator, stop.stopId);
-                      const open = id === pickedStopId;
-                      const next = soonestDeparture(stop);
+              <div className="journeys">
+                {journeyGroups(journeys).map((group) => (
+                  <section key={group.key} className="stop-card" aria-label={group.name}>
+                    <header className="stop-card-head">
+                      <h2>{group.name}</h2>
+                      <p className="walk-corner">
+                        <PersonSimpleWalk size={16} aria-hidden="true" />
+                        {formatWalkMinutes(group.walkMin)}
+                      </p>
+                    </header>
+                    {group.items.map((item) => {
+                      const leg = item.journey.legs[0];
+                      const shape = item.geometry[0];
+                      const open = item.journey.id === focused?.journey.id;
+                      if (!leg) {
+                        return null;
+                      }
+                      const boardId = shape ? stopPinId(leg.operator, shape.boardStopId) : null;
                       return (
-                        <li key={id}>
-                          <button
-                            type="button"
-                            className="nearby-stop"
-                            aria-pressed={open}
-                            onClick={() => setPickedStopId(open ? null : id)}
-                          >
-                            <OperatorBadge operator={stop.operator} route={next?.route ?? null} />
-                            <span className="nearby-copy">
-                              <span className="stop-name">{placeName(stop.name)}</span>
-                              <span className="stop-meta">步行 {formatWalkMinutes(stop.walkToStopMin)}</span>
-                            </span>
-                          </button>
-                          {open ? (
-                            <div className="nearby-etas">
-                              {stop.departures.length === 0 ? <p className="status">暫無到站</p> : null}
-                              {stop.departures.map((row, index) => (
-                                <EtaRow
-                                  key={`${id}:${row.seq}:${index}`}
-                                  operator={row.operator}
-                                  route={row.route}
-                                  destination={placeName(row.destination)}
-                                  stopName={placeName(stop.name)}
-                                  etaMin={row.etaMin}
-                                  signal={row.etaMin === null ? null : stopsSample ? "sample" : "live"}
-                                  warning={departureWarning(row)}
-                                />
-                              ))}
-                              <NavigateLink
-                                destination={stop.location}
-                                stopName={placeName(stop.name)}
-                                origin={navigateFrom}
-                                onHighlight={() => setPickedStopId(id)}
+                        <div key={item.journey.id} className="route-card">
+                          <EtaRow
+                            density="inline"
+                            operator={leg.operator}
+                            route={leg.route}
+                            destination={placeName(leg.destinationLabel) || placeName(shape?.alightName)}
+                            etaMin={leg.catchableEtaMin}
+                            signal={visiblePlan?.sample || stopsSample ? "sample" : "live"}
+                            warning={etaWarningFromTags(item.journey.tags)}
+                            pressed={open}
+                            onSelect={() => {
+                              setSelectedId(item.journey.id);
+                              setPickedStopId(boardId);
+                            }}
+                          />
+                          {item.journey.legs.slice(1).map((extra, index) => {
+                            const extraShape = item.geometry[index + 1];
+                            return (
+                              <EtaRow
+                                key={`${item.journey.id}:leg:${index + 1}`}
+                                density="inline"
+                                operator={extra.operator}
+                                route={extra.route}
+                                destination={placeName(extra.destinationLabel) || placeName(extraShape?.alightName)}
+                                stopName="轉車"
+                                etaMin={extra.catchableEtaMin}
+                                signal={visiblePlan?.sample || stopsSample ? "sample" : "live"}
+                                warning={etaWarningFromTags(extra.tags)}
                               />
+                            );
+                          })}
+                          {open ? (
+                            <div className="route-detail">
+                              <StopTimeline
+                                stops={timeline}
+                                selectedId={activeStopId}
+                                navigateFrom={navigateFrom}
+                                onSelect={(stop) => setPickedStopId(stop.id)}
+                              />
+                              <p className="walk-hint">地圖虛線是步行方向。前往會開啟 Google 地圖步行路線。</p>
                             </div>
                           ) : null}
-                        </li>
+                        </div>
                       );
                     })}
-                  </ul>
+                  </section>
+                ))}
+              </div>
+              {visibleStops.some((stop) => stop.departures.length > 0) ? (
+                <section className="nearby" aria-label="附近車站">
+                  <h2>附近車站</h2>
+                  <div className="nearby-list">
+                    {visibleStops.map((stop) => {
+                      const id = stopPinId(stop.operator, stop.stopId);
+                      const lines = linesAtStop(stop);
+                      if (lines.length === 0) {
+                        return null;
+                      }
+                      return (
+                        <section key={id} className="stop-card" aria-label={placeName(stop.name)}>
+                          <header className="stop-card-head">
+                            <h3>{placeName(stop.name)}</h3>
+                            <p className="walk-corner">
+                              <PersonSimpleWalk size={16} aria-hidden="true" />
+                              {formatWalkMinutes(stop.walkToStopMin)}
+                            </p>
+                          </header>
+                          {lines.map((line) => (
+                            <EtaRow
+                              key={`${id}:${routeIdentityKey(line.row.route)}`}
+                              density="inline"
+                              operator={line.row.operator}
+                              route={line.row.route}
+                              destination={placeName(line.row.destination)}
+                              etaMin={line.etas[0] ?? null}
+                              etaText={etaText(line.etas)}
+                              signal={line.etas.length === 0 ? null : stopsSample ? "sample" : "live"}
+                              warning={departureWarning(line.row)}
+                              pressed={id === pickedStopId}
+                              onSelect={() => setPickedStopId(id === pickedStopId ? null : id)}
+                            />
+                          ))}
+                          <NavigateLink
+                            compact
+                            label="前往"
+                            destination={stop.location}
+                            stopName={placeName(stop.name)}
+                            origin={navigateFrom}
+                            onHighlight={() => setPickedStopId(id)}
+                          />
+                        </section>
+                      );
+                    })}
+                  </div>
                 </section>
               ) : null}
             </div>

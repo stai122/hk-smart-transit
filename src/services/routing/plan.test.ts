@@ -5,6 +5,8 @@ import { parsePlanQuery, queryPlan } from "../../lib/api/plan-query";
 import { buildCatalog } from "../../lib/data/catalog";
 import { emptyTransitIndex, type TransitIndex } from "../../lib/data/types";
 import { haversineMeters, STREET_CIRCUITY } from "../../lib/maps";
+import { googleMapsWalkingUrl } from "../../lib/maps/navigate";
+import { journeyMap } from "../../components/planner/selection";
 import type { CtbClient } from "../../lib/transit-apis/ctb";
 import type { CtbEtaRaw } from "../../lib/transit-apis/ctb/types";
 import type { GmbClient } from "../../lib/transit-apis/gmb";
@@ -516,6 +518,59 @@ test("a missing map coordinate is not treated as zero", () => {
   assert.equal(point?.lng, 114.16);
 });
 
+test("a selected route exposes its stop list and a path the map can draw", async () => {
+  const board = { lat: 22.28, lng: 114.16 };
+  const via = { lat: 22.2805, lng: 114.162 };
+  const alight = { lat: 22.281, lng: 114.164 };
+  const later = { lat: 22.2812, lng: 114.166 };
+  const data = index();
+  data.kmb.stops = [
+    { id: "O", name: text("Origin"), lat: board.lat, lng: board.lng },
+    { id: "M", name: text("Middle"), lat: via.lat, lng: via.lng },
+    { id: "D", name: text("Dest"), lat: alight.lat, lng: alight.lng },
+    { id: "L", name: text("Later"), lat: later.lat, lng: later.lng },
+  ];
+  data.kmb.variants = [
+    {
+      route: "12",
+      bound: "O",
+      serviceType: 1,
+      origin: text("Origin"),
+      destination: text("Dest"),
+      stopIds: ["O", "M", "D", "L"],
+    },
+  ];
+  const result = await planCatchableJourneys(
+    { origin: board, destination: alight, departAt: now.toISOString() },
+    deps(data, { kmb: () => [kmbRow("12", 10)] }),
+  );
+  const shape = result.journeys[0]?.geometry[0];
+  assert.ok(shape);
+  assert.deepEqual(
+    shape.stops.map((stop) => stop.role),
+    ["board", "via", "alight", "later"],
+  );
+  assert.deepEqual(shape.path, [board, via, alight, later]);
+  assert.equal(shape.stops[1]?.location.lat, via.lat);
+  assert.equal(shape.stops[1]?.location.lng, via.lng);
+  const drawn = journeyMap(result.journeys[0] ?? null);
+  assert.ok(drawn);
+  assert.equal(drawn.paths.length, 1);
+  assert.deepEqual(drawn.paths[0]?.points, shape.path);
+  assert.equal(drawn.pins.length, 4);
+  assert.equal(drawn.pins.some((pin) => pin.role === "via" && pin.location.lat === via.lat), true);
+  const live = { lat: 22.2795, lng: 114.1595 };
+  assert.equal(
+    googleMapsWalkingUrl(via, live),
+    "https://www.google.com/maps/dir/?api=1&origin=22.279500,114.159500&destination=22.280500,114.162000&travelmode=walking",
+  );
+  assert.equal(
+    googleMapsWalkingUrl(via),
+    "https://www.google.com/maps/dir/?api=1&destination=22.280500,114.162000&travelmode=walking",
+  );
+  assert.equal(new URL(googleMapsWalkingUrl(via)).searchParams.get("origin"), null);
+});
+
 test("the sample index plans a catchable Central to Admiralty trip", async () => {
   process.env.TRANSIT_INDEX_PATH = "/tmp/hk-smart-transit-missing-index.json";
   const catalog = loadTransitCatalog();
@@ -535,6 +590,13 @@ test("the sample index plans a catchable Central to Admiralty trip", async () =>
   assert.equal(first?.operator, "KMB");
   assert.equal(first?.route.operator === "KMB" && first.route.route, "12");
   assert.equal(first?.catchability, "hurry");
+  const sampleShape = result.journeys[0]?.geometry[0];
+  assert.ok(sampleShape && sampleShape.path.length >= 3);
+  assert.ok(sampleShape.stops.length >= 3);
+  const sampleVia = sampleShape.stops.find((stop) => stop.stopId === "A9069A17B1474D76");
+  assert.equal(sampleVia?.role, "via");
+  assert.equal(sampleVia?.location.lat, 22.280854);
+  assert.equal(sampleVia?.location.lng, 114.159427);
   assert.equal(
     result.journeys.some((item) => item.journey.tags.includes("hurry-to-catch")),
     true,
