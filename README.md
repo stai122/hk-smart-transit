@@ -114,7 +114,7 @@ MTR lines are `AEL`, `TCL`, `TML`, `TKL`, `EAL`, `SIL`, `TWL`, `ISL`, `KTL`, and
 | `TRAFFIC_LIGHT_BUFFER_MIN` | 1 | The street walk, including the walk to a station. |
 | `HURRY_TO_CATCH_SLACK_MIN` | 2 | The ETA is reachable but tight. |
 
-`createWalkTimeProvider()` defaults to a local haversine estimate (4.5 km/h, street circuity 1.3). It does not call a network. `walkToStopMin` on the estimate already includes the buffers, so the journey code must not add them again. `GoogleMapsWalkTimeProvider` and `OsrmWalkTimeProvider` implement the same interface and throw `WalkProviderNotConfiguredError` instead of sending a request. `createMapModule()` names the later Leaflet + OpenStreetMap (or Google) UI without loading a map library.
+`createWalkTimeProvider()` defaults to a local haversine estimate (straight-line metres * 1.35 / 75 metres per minute). It does not call a network. `walkToStopMin` on the estimate already includes the buffers, so the journey code must not add them again. `GoogleMapsWalkTimeProvider` and `OsrmWalkTimeProvider` implement the same interface and throw `WalkProviderNotConfiguredError` instead of sending a request. `createMapModule()` names the later Leaflet + OpenStreetMap (or Google) UI without loading a map library.
 
 ### Catchability
 
