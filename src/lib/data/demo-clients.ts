@@ -11,6 +11,7 @@ import type { MtrScheduleResponse } from "@/lib/transit-apis/mtr/types";
 /**
  * Sample departures for the committed Central–Admiralty index.
  * Minutes are relative to `now`, so a plan stays catchable without a live feed.
+ * Route 12 is 3 minutes, inside the hurry window for a walk of about a minute.
  */
 export function createDemoClients(now: Date): {
   kmb: KmbLwbClient;
@@ -35,7 +36,7 @@ export function createDemoClients(now: Date): {
     rmk_en: "",
     data_timestamp: at(0),
   });
-  const kmbMinutes: Record<string, number> = { "12": 8, "101": 16 };
+  const kmbMinutes: Record<string, number> = { "12": 3, "101": 16 };
   const ctbRow = (stopId: string): CtbEtaRaw => ({
     co: "CTB",
     route: "2",
@@ -70,7 +71,7 @@ export function createDemoClients(now: Date): {
         type: "ETA",
         version: "1.0",
         generated_timestamp: at(0),
-        data: stopId === "K-CEN" ? [kmbRow("12", 8), kmbRow("101", 16)] : [],
+        data: stopId === "K-CEN" ? [kmbRow("12", 3), kmbRow("101", 16)] : [],
       }),
     getRouteEta: (stopId, route) =>
       Promise.resolve({

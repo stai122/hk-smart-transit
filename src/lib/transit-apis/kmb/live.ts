@@ -1,5 +1,6 @@
 import { KMB_API_BASE } from "../endpoints";
 import { fetchJson } from "../http";
+import { fetchLiveJson } from "../live-gate";
 import type { KmbLwbClient } from "./client";
 import type {
   KmbEtaResponse,
@@ -28,12 +29,12 @@ export const kmbLwbClient: KmbLwbClient = {
     );
   },
   getStopEta(stopId) {
-    return fetchJson<KmbEtaResponse>(
+    return fetchLiveJson<KmbEtaResponse>(
       kmbUrl(`/stop-eta/${encodeURIComponent(stopId)}`),
     );
   },
   getRouteEta(stopId, route, serviceType) {
-    return fetchJson<KmbEtaResponse>(
+    return fetchLiveJson<KmbEtaResponse>(
       kmbUrl(
         `/eta/${encodeURIComponent(stopId)}/${encodeURIComponent(route)}/${serviceType}`,
       ),
