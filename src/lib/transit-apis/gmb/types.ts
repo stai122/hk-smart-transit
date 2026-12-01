@@ -1,9 +1,9 @@
 import type { GmbRegion } from "@/lib/types";
 
 /**
- * Raw green-minibus shapes.
+ * Raw green-minibus shapes from https://data.etagmb.gov.hk/.
  * A public route code is unique only inside a region. Prefer `route_id`,
- * and always keep `region` beside `route_code`. No request is made in Phase 1.
+ * and always keep `region` beside `route_code`.
  */
 
 export interface GmbFeedEnvelope<T> {
@@ -13,12 +13,9 @@ export interface GmbFeedEnvelope<T> {
   data: T;
 }
 
-export interface GmbStopRaw {
-  stop_seq: number;
-  stop_id: number;
-  name_en: string;
-  name_tc: string;
-  name_sc: string;
+export interface GmbRouteListData {
+  routes: string[];
+  data_timestamp?: string;
 }
 
 export interface GmbHeadwayRaw {
@@ -31,6 +28,7 @@ export interface GmbHeadwayRaw {
   frequency_upper: number | null;
 }
 
+/** Direction metadata. Stop sequences come from the route-stop endpoint. */
 export interface GmbDirectionRaw {
   route_seq: number;
   orig_en: string;
@@ -43,7 +41,6 @@ export interface GmbDirectionRaw {
   remarks_tc: string | null;
   remarks_sc: string | null;
   headways?: GmbHeadwayRaw[];
-  stops: GmbStopRaw[];
 }
 
 export interface GmbRouteRaw {
@@ -56,18 +53,32 @@ export interface GmbRouteRaw {
   directions: GmbDirectionRaw[];
 }
 
-export interface GmbStopDetailRaw {
+export interface GmbRouteStopRaw {
+  stop_seq: number;
   stop_id: number;
   name_en: string;
   name_tc: string;
   name_sc: string;
-  lat: number;
-  long: number;
+}
+
+export interface GmbRouteStopsData {
+  route_stops: GmbRouteStopRaw[];
+}
+
+export interface GmbStopDetailRaw {
+  coordinates: {
+    wgs84: { latitude: number; longitude: number };
+    hk80?: { latitude: number; longitude: number };
+  };
+  enabled?: boolean;
+  remarks_en: string | null;
+  remarks_tc: string | null;
+  remarks_sc: string | null;
 }
 
 export interface GmbEtaRaw {
   eta_seq: number;
-  /** Minutes until arrival. Absent rows are an empty `eta` array, not a guessed headway. */
+  /** Minutes until arrival. An empty list means the feed has no ETA. */
   diff: number;
   timestamp: string;
   remarks_en: string | null;
@@ -75,14 +86,23 @@ export interface GmbEtaRaw {
   remarks_sc: string | null;
 }
 
-export interface GmbRouteStopEtaRaw {
+export interface GmbStopEtaEntry {
   route_id: number;
   route_seq: number;
   stop_seq: number;
-  eta: GmbEtaRaw[];
+  enabled?: boolean;
+  eta: GmbEtaRaw[] | null;
 }
 
-export type GmbRouteCodesResponse = GmbFeedEnvelope<string[]>;
+export interface GmbRouteStopEtaData {
+  stop_id?: number;
+  enabled?: boolean;
+  eta: GmbEtaRaw[] | null;
+}
+
+export type GmbRouteCodesResponse = GmbFeedEnvelope<GmbRouteListData>;
 export type GmbRouteResponse = GmbFeedEnvelope<GmbRouteRaw[]>;
+export type GmbRouteStopsResponse = GmbFeedEnvelope<GmbRouteStopsData>;
 export type GmbStopDetailResponse = GmbFeedEnvelope<GmbStopDetailRaw>;
-export type GmbRouteStopEtaResponse = GmbFeedEnvelope<GmbRouteStopEtaRaw>;
+export type GmbStopEtaResponse = GmbFeedEnvelope<GmbStopEtaEntry[]>;
+export type GmbRouteStopEtaResponse = GmbFeedEnvelope<GmbRouteStopEtaData>;

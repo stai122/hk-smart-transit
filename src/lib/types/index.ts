@@ -43,6 +43,15 @@ export type {
 
 export type { GeoPoint } from "./geo";
 
+export type {
+  EtaApiResponse,
+  NearbyApiResponse,
+  NearbyStop,
+  OperatorError,
+  OperatorNotice,
+  RealtimeDeparture,
+} from "./departure";
+
 export { JOURNEY_TAGS } from "./journey";
 
 export type {

@@ -59,5 +59,6 @@ export interface KmbEtaRaw {
 
 export type KmbRouteListResponse = KmbFeedEnvelope<KmbRouteRaw[]>;
 export type KmbStopResponse = KmbFeedEnvelope<KmbStopRaw>;
+export type KmbStopListResponse = KmbFeedEnvelope<KmbStopRaw[]>;
 export type KmbRouteStopResponse = KmbFeedEnvelope<KmbRouteStopRaw[]>;
 export type KmbEtaResponse = KmbFeedEnvelope<KmbEtaRaw[]>;

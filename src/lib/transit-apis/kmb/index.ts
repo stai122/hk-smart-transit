@@ -1,4 +1,5 @@
 export type { KmbLwbClient } from "./client";
+export { kmbLwbClient, listAllKmbRouteStops, listAllKmbStops } from "./live";
 export type {
   KmbEtaRaw,
   KmbEtaResponse,
@@ -7,6 +8,7 @@ export type {
   KmbRouteRaw,
   KmbRouteStopRaw,
   KmbRouteStopResponse,
+  KmbStopListResponse,
   KmbStopRaw,
   KmbStopResponse,
 } from "./types";

@@ -42,4 +42,5 @@ export interface MtrScheduleQuery {
   line: MtrLineCode;
   /** MTR station code, for example `ADM` or `LOW`. */
   sta: string;
+  lang?: "TC" | "EN";
 }

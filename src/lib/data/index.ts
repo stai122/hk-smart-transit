@@ -1,14 +1,27 @@
 /**
- * Persistence seam for Phase 2.
- *
- * The store is planned as SQLite (Drizzle or Prisma) or as local JSON indexes
- * filled by a sync job. Phase 1 does not install a database driver, does not
- * open a file, and does not sync KMB, Citybus, MTR, or green-minibus feeds.
+ * Static transit index filled by `scripts/sync-transit-data.ts`.
+ * The file is local JSON, not a database. Realtime ETAs are fetched live.
  */
-export interface TransitDataStore {
-  readonly status: "not-configured";
-}
 
-export function getTransitDataStore(): TransitDataStore {
-  return { status: "not-configured" };
-}
+export { buildCatalog } from "./catalog";
+export type {
+  CtbStopRoute,
+  GmbStopVisit,
+  KmbStopVisit,
+  TransitCatalog,
+} from "./catalog";
+export { loadTransitCatalog, readTransitIndex, transitIndexPath } from "./load";
+export { emptyTransitIndex } from "./types";
+export type {
+  IndexCtbVariant,
+  IndexGmbDirection,
+  IndexGmbRoute,
+  IndexGmbStopRef,
+  IndexKmbVariant,
+  IndexMtrInterchange,
+  IndexMtrRideEdge,
+  IndexMtrSequence,
+  IndexMtrStation,
+  IndexStop,
+  TransitIndex,
+} from "./types";
