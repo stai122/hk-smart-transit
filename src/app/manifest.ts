@@ -4,14 +4,13 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "HK Smart Transit",
     short_name: "HK Transit",
-    description:
-      "No-ads ETAs for KMB, LWB, Citybus, MTR, and green minibuses.",
+    description: "香港巴士、小巴及港鐵的到站時間。沒有廣告。",
     start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: "#F8FAFC",
     theme_color: "#2563EB",
-    lang: "en",
+    lang: "zh-Hant",
     icons: [
       {
         src: "/icons/icon-192.png",

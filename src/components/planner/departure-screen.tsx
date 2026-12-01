@@ -3,7 +3,7 @@
 import { ArrowLeft, PersonSimpleWalk } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
 
-import type { PlannedJourney } from "@/lib/types";
+import type { GeoPoint, PlannedJourney } from "@/lib/types";
 import { formatWalkMinutes } from "@/lib/maps/navigate";
 
 import { EtaRow, etaWarningFromTags } from "./eta-row";
@@ -17,19 +17,19 @@ interface DepartureScreenProps {
   refreshing: boolean;
   sample: boolean;
   missing: boolean;
+  navigateFrom: GeoPoint | null;
   onBack: () => void;
   onHighlightStop?: (id: string) => void;
 }
 
-function walkPhrase(minutes: number): string {
-  const rounded = Math.round(minutes);
-  if (rounded < 1) {
-    return "under a minute";
+function freshness(refreshing: boolean, updated: string): string {
+  if (refreshing) {
+    return "正在更新班次。";
   }
-  if (rounded === 1) {
-    return "1 min";
+  if (updated) {
+    return `每 30 秒更新。已更新 ${updated}。`;
   }
-  return `${rounded} min`;
+  return "每 30 秒更新。";
 }
 
 function clock(iso: string): string {
@@ -42,6 +42,7 @@ export function DepartureScreen({
   refreshing,
   sample,
   missing,
+  navigateFrom,
   onBack,
   onHighlightStop,
 }: DepartureScreenProps) {
@@ -54,8 +55,7 @@ export function DepartureScreen({
   const leg = item?.journey.legs[0];
   const board = item?.geometry[0];
   const nextLeg = item?.journey.legs[1];
-  const boardName = board ? placeName(board.boardName) : "the stop";
-  const boardNameEn = board ? board.boardName.en || board.boardName.tc : "the stop";
+  const boardName = board ? placeName(board.boardName) : "車站";
   const destination = leg ? placeName(leg.destinationLabel) || placeName(board?.alightName) : "";
   const updated = generatedAt ? clock(generatedAt) : "";
   const stopId = leg && board ? `${leg.operator}:${board.boardStopId}` : null;
@@ -64,7 +64,7 @@ export function DepartureScreen({
     <div className="departure">
       <button type="button" className="choice choice-quiet back-trip" onClick={onBack}>
         <ArrowLeft size={18} aria-hidden="true" />
-        Back to trips
+        返回班次
       </button>
       {leg && item && board ? (
         <>
@@ -91,25 +91,22 @@ export function DepartureScreen({
               warning={etaWarningFromTags(nextLeg.tags)}
             />
           ) : null}
-          {sample ? <p className="status">Sample times for Central and Admiralty.</p> : null}
+          {sample ? <p className="status-row"><span className="status-pill status-pill-sample">樣本</span></p> : null}
           <p className="freshness" role="status" aria-atomic="true">
-            {refreshing
-              ? "Checking live times."
-              : updated
-                ? `Times refresh every 30 seconds. Updated ${updated}.`
-                : "Times refresh every 30 seconds."}
+            {freshness(refreshing, updated)}
           </p>
           <p className="walk-line">
             <PersonSimpleWalk size={20} aria-hidden="true" />
             <span>
               {leg.operator === "MTR"
-                ? `About ${walkPhrase(item.journey.walkToStopMin)} to ${boardNameEn}, including time to reach the platform.`
-                : `Walk ${walkPhrase(item.journey.walkToStopMin)} to ${boardNameEn}.`}
+                ? `約 ${formatWalkMinutes(item.journey.walkToStopMin)} 到達${boardName}，包括前往月台的時間。`
+                : `步行 ${formatWalkMinutes(item.journey.walkToStopMin)} 到${boardName}。`}
             </span>
           </p>
           <NavigateLink
             destination={board.board}
             stopName={boardName}
+            origin={navigateFrom}
             onHighlight={stopId && onHighlightStop ? () => onHighlightStop(stopId) : undefined}
           />
           <p className="walk-hint">地圖虛線是步行方向。按鈕會開啟 Google 地圖步行路線。</p>
@@ -118,13 +115,13 @@ export function DepartureScreen({
       ) : (
         <>
           <h2 ref={headingRef} tabIndex={-1} className="departure-title">
-            {missing ? "This trip can no longer be caught." : "Checking this trip."}
+            {missing ? "這班車已經趕不及。" : "正在查看這班車。"}
           </h2>
           {missing ? (
-            <p className="status">Go back to trips to see what you can still walk to.</p>
+            <p className="status">返回班次，查看仍趕得及的行程。</p>
           ) : null}
           <p className="freshness" role="status" aria-atomic="true">
-            {refreshing ? "Checking live times." : "Times refresh every 30 seconds."}
+            {freshness(refreshing, "")}
           </p>
         </>
       )}

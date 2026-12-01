@@ -18,11 +18,18 @@ function formatCoord(value: number): string {
 
 /**
  * Google Maps walking directions to an exact stop coordinate.
+ * When the passenger's live coordinates are known they are the origin.
+ * Otherwise the origin is omitted and Google Maps uses the device location.
  * Turn-by-turn stays in Google Maps. This app only builds the link.
  */
-export function googleMapsWalkingUrl(destination: GeoPoint): string {
+export function googleMapsWalkingUrl(destination: GeoPoint, origin?: GeoPoint | null): string {
   const lat = formatCoord(destination.lat);
   const lng = formatCoord(destination.lng);
+  if (origin) {
+    const originLat = formatCoord(origin.lat);
+    const originLng = formatCoord(origin.lng);
+    return `https://www.google.com/maps/dir/?api=1&origin=${originLat},${originLng}&destination=${lat},${lng}&travelmode=walking`;
+  }
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
 }
 

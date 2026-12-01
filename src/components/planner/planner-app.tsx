@@ -1,10 +1,18 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowClockwise, Crosshair, MapPin, Warning } from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowClockwise, ArrowsLeftRight, Crosshair, PersonSimpleWalk, Warning } from "@phosphor-icons/react";
 
 import type { GeoPoint, NearbyStop, Operator, PlanApiResponse, RealtimeDeparture } from "@/lib/types";
+import { INDEX_NOT_READY } from "@/lib/api/messages";
+import {
+  passengerPoint,
+  shouldCommitLiveOrigin,
+  trackLiveFix,
+  type LiveFailure,
+  type LiveFix,
+} from "@/lib/maps/locate";
 import {
   formatWalkDistance,
   formatWalkMinutes,
@@ -19,48 +27,48 @@ import {
 
 import { DepartureScreen } from "./departure-screen";
 import { EtaRow, etaWarningFromTags } from "./eta-row";
+import { GpsStatus } from "./gps-status";
 import { NavigateLink } from "./navigate-link";
 import { OperatorBadge } from "./operator-badge";
-import { serviceName } from "./operators";
+import { OPERATOR_LABEL, serviceName } from "./operators";
 import { placeName } from "./place";
 import { readMapPoint } from "./points";
 import { departureWarning, journeyMap, journeyTimeline, stopPinId } from "./selection";
 import { StopTimeline } from "./stop-timeline";
 import type { MapPin as StopPin } from "./transit-map";
-import { WarningTags } from "./warnings";
 
 const TransitMap = dynamic(
   () => import("./transit-map").then((module) => module.TransitMap),
   {
     ssr: false,
-    loading: () => <div className="map-fallback">Loading the map</div>,
+    loading: () => <div className="map-fallback">正在載入地圖</div>,
   },
 );
 
 type Endpoint = "origin" | "destination";
 type Screen = "plan" | "depart";
 
-function minutes(value: number): string {
-  const rounded = Math.round(value);
-  if (rounded < 1) {
-    return "<1 min";
-  }
-  return `${rounded} min`;
-}
+const OPERATORS: Operator[] = ["KMB", "LWB", "CTB", "GMB", "MTR"];
 
 function clock(iso: string): string {
   return /T(\d{2}:\d{2})/.exec(iso)?.[1] ?? iso;
 }
 
-function duration(value: number): string {
-  const rounded = Math.round(value);
-  if (rounded < 1) {
-    return "under a minute";
+function shownProblem(message: string): string {
+  if (message === INDEX_NOT_READY) {
+    return "車站資料尚未就緒，請稍後再試。";
   }
-  if (rounded === 1) {
-    return "1 min";
+  return "暫時未能載入，請再試。";
+}
+
+function freshness(refreshing: boolean, updated: string | null): string {
+  if (refreshing) {
+    return "正在更新班次。";
   }
-  return `${rounded} min`;
+  if (updated) {
+    return `每 30 秒更新。已更新 ${updated}。`;
+  }
+  return "每 30 秒更新。";
 }
 
 function soonestDeparture(stop: NearbyStop): RealtimeDeparture | null {
@@ -84,15 +92,28 @@ export function PlannerApp() {
   const [startedId, setStartedId] = useState<string | null>(null);
   const [planError, setPlanError] = useState<string | null>(null);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
-  const [locateError, setLocateError] = useState<string | null>(null);
   const [stopsNote, setStopsNote] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [retry, setRetry] = useState(0);
   const [hydrated, setHydrated] = useState(false);
+  const [liveFix, setLiveFix] = useState<LiveFix | null>(null);
+  const [gpsFailure, setGpsFailure] = useState<LiveFailure | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [gpsFollow, setGpsFollow] = useState(false);
+  const [hiddenOps, setHiddenOps] = useState<ReadonlySet<Operator>>(() => new Set());
+  const gpsFollowRef = useRef(false);
+  const anchoredRef = useRef(false);
+  const stopTrackingRef = useRef<(() => void) | null>(null);
   const pointKey =
     origin && destination
       ? `${origin.lat.toFixed(5)},${origin.lng.toFixed(5)},${destination.lat.toFixed(5)},${destination.lng.toFixed(5)}`
       : null;
+
+  useEffect(() => {
+    return () => {
+      stopTrackingRef.current?.();
+    };
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -154,7 +175,7 @@ export function PlannerApp() {
             sample?: boolean;
           };
           if (!response.ok) {
-            throw new Error(body.error ?? "Nearby stops could not be loaded.");
+            throw new Error(body.error ?? "附近車站暫時載入不到。");
           }
           setStops(body.stops ?? []);
           setStopsSample(body.sample === true);
@@ -166,14 +187,14 @@ export function PlannerApp() {
           }
           setStops([]);
           setStopsSample(false);
-          setStopsNote("Nearby stops could not be loaded.");
+          setStopsNote("附近車站暫時載入不到。");
         });
     }, PLAN_DEBOUNCE_MS);
     return () => {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [origin]);
+  }, [origin, retry]);
 
   useEffect(() => {
     if (!origin || !destination || !pointKey) {
@@ -216,7 +237,7 @@ export function PlannerApp() {
           const body = (await response.json()) as PlanApiResponse | { error?: string };
           if (!response.ok || !("journeys" in body)) {
             throw new Error(
-              "error" in body && body.error ? body.error : "The plan could not be loaded.",
+              "error" in body && body.error ? body.error : "暫時未能載入行程，請再試。",
             );
           }
           if (disposed || id !== request) {
@@ -234,14 +255,13 @@ export function PlannerApp() {
           if (error instanceof DOMException && error.name === "AbortError") {
             return;
           }
-          const message =
-            error instanceof Error ? error.message : "The plan could not be loaded. Try again.";
+          const message = error instanceof Error ? error.message : "";
           if (reason === "replace") {
             setPlan(null);
             setPlanKey(key);
-            setPlanError(message);
+            setPlanError(shownProblem(message));
           } else {
-            setRefreshNote("Live times could not be refreshed. Showing the last times that loaded.");
+            setRefreshNote("即時班次暫時更新不到，仍顯示上次的時間。");
           }
         })
         .finally(() => {
@@ -292,22 +312,27 @@ export function PlannerApp() {
   const visiblePlan = settled ? plan : null;
   const visibleError = settled ? planError : null;
   const loading = pointKey !== null && !settled;
-  const visibleStops = useMemo(() => (origin ? stops : []), [origin, stops]);
-  const journeys = visiblePlan?.journeys ?? [];
-  const selected = journeys.find((item) => item.journey.id === selectedId) ?? journeys[0] ?? null;
+  const operatorShown = (operator: Operator) => !hiddenOps.has(operator);
+  const visibleStops = useMemo(
+    () => (origin ? stops.filter((stop) => !hiddenOps.has(stop.operator)) : []),
+    [origin, stops, hiddenOps],
+  );
+  const allJourneys = visiblePlan?.journeys ?? [];
+  const journeys = allJourneys.filter((item) =>
+    item.journey.legs.some((leg) => !hiddenOps.has(leg.operator)),
+  );
+  const focused = journeys.find((item) => item.journey.id === selectedId) ?? journeys[0] ?? null;
+  const detailOpen = selectedId !== null && focused?.journey.id === selectedId;
   const started = startedId
-    ? (journeys.find((item) => item.journey.id === startedId) ?? null)
+    ? (allJourneys.find((item) => item.journey.id === startedId) ?? null)
     : (journeys[0] ?? null);
   const departStopId =
     screen === "depart" && started?.geometry[0] && started.journey.legs[0]
       ? stopPinId(started.journey.legs[0].operator, started.geometry[0].boardStopId)
       : null;
   const activeStopId = departStopId ?? pickedStopId;
-  const drawn = useMemo(
-    () => journeyMap(screen === "depart" ? started : selected),
-    [screen, started, selected],
-  );
-  const timeline = useMemo(() => (selected ? journeyTimeline(selected) : []), [selected]);
+  const drawn = journeyMap(screen === "depart" ? started : focused);
+  const timeline = focused ? journeyTimeline(focused) : [];
   const pins = useMemo(() => {
     const byId = new Map<string, StopPin>();
     for (const stop of visibleStops) {
@@ -322,21 +347,15 @@ export function PlannerApp() {
     }
     return [...byId.values()];
   }, [visibleStops]);
-  const picked = useMemo(() => {
-    if (!activeStopId) {
-      return null;
-    }
-    return (
-      pins.find((pin) => pin.id === activeStopId) ??
+  const picked = !activeStopId
+    ? null
+    : (pins.find((pin) => pin.id === activeStopId) ??
       drawn?.pins.find((pin) => pin.id === activeStopId) ??
       timeline.find((stop) => stop.id === activeStopId) ??
-      null
-    );
-  }, [activeStopId, pins, drawn, timeline]);
-  const walk = useMemo(
-    () => (origin && picked ? { from: origin, to: picked.location } : null),
-    [origin, picked],
-  );
+      null);
+  const passenger = passengerPoint({ origin, live: liveFix, follow: gpsFollow });
+  const navigateFrom = liveFix ? { lat: liveFix.lat, lng: liveFix.lng } : null;
+  const walk = passenger && picked ? { from: passenger, to: picked.location } : null;
   const walkLabel = walk ? walkApproach(walk.from, walk.to) : null;
   const walkChip =
     walkLabel === null
@@ -345,20 +364,37 @@ export function PlannerApp() {
         ? "已在此站附近"
         : `${formatWalkDistance(walkLabel.distanceMeters)} · 步行 ${formatWalkMinutes(walkLabel.walkMin)}`;
   const mapWalk = walkLabel && walkLabel.distanceMeters >= 30 ? walk : null;
+  const farEnough =
+    origin && picked ? walkApproach(origin, picked.location).distanceMeters >= 30 : false;
+  const frameKey = [
+    screen,
+    farEnough ? "walk" : "ends",
+    origin ? `${origin.lat.toFixed(5)},${origin.lng.toFixed(5)}` : "",
+    destination ? `${destination.lat.toFixed(5)},${destination.lng.toFixed(5)}` : "",
+    picked ? `${picked.location.lat.toFixed(5)},${picked.location.lng.toFixed(5)}` : "",
+    drawn?.pins.map((pin) => `${pin.location.lat.toFixed(5)},${pin.location.lng.toFixed(5)}`).join(";") ?? "",
+  ].join("|");
   const frame = useMemo(() => {
-    const farEnough = walk ? walkApproach(walk.from, walk.to).distanceMeters >= 30 : false;
-    if (screen === "plan" && walk && farEnough) {
-      return [walk.from, walk.to];
+    if (screen === "plan" && origin && picked && farEnough) {
+      return [origin, picked.location];
     }
     return [
       ...(origin ? [origin] : []),
       ...(destination ? [destination] : []),
       ...(drawn?.pins.map((pin) => pin.location) ?? []),
     ];
-  }, [screen, walk, origin, destination, drawn]);
+    // The coordinate key is the frame. Object identity of the same places must not refit the map.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frameKey]);
+
+  function followGps(next: boolean) {
+    gpsFollowRef.current = next;
+    setGpsFollow(next);
+  }
 
   function pick(point: GeoPoint) {
     if (mode === "origin") {
+      followGps(false);
       setOrigin(point);
       setMode("destination");
       setSelectedId(null);
@@ -371,30 +407,77 @@ export function PlannerApp() {
   }
 
   function locate() {
-    if (!navigator.geolocation) {
-      setLocateError("Location is unavailable. Tap the map to set where you are.");
+    if (locating) {
       return;
     }
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setOrigin({ lat: position.coords.latitude, lng: position.coords.longitude });
-        setMode("destination");
-        setLocateError(null);
-        setSelectedId(null);
-        setPickedStopId(null);
+    stopTrackingRef.current?.();
+    setLocating(true);
+    setGpsFailure(null);
+    followGps(true);
+    anchoredRef.current = false;
+    stopTrackingRef.current = trackLiveFix({
+      onFix(fix) {
+        setLiveFix(fix);
+        setGpsFailure(null);
+        setLocating(false);
+        if (!gpsFollowRef.current) {
+          return;
+        }
+        const snap = !anchoredRef.current;
+        anchoredRef.current = true;
+        setOrigin((current) => {
+          if (!shouldCommitLiveOrigin(current, fix, snap)) {
+            return current;
+          }
+          return { lat: fix.lat, lng: fix.lng };
+        });
+        if (snap) {
+          setMode("destination");
+          setSelectedId(null);
+          setPickedStopId(null);
+        }
       },
-      () => {
-        setLocateError("Location is unavailable. Tap the map to set where you are.");
+      onError(failure) {
+        setGpsFailure(failure);
+        setLocating(false);
       },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30_000 },
-    );
+    });
+  }
+
+  function swapEnds() {
+    followGps(false);
+    const nextOrigin = destination;
+    const nextDestination = origin;
+    setOrigin(nextOrigin);
+    setDestination(nextDestination);
+    if (!nextOrigin) {
+      setMode("origin");
+    } else if (!nextDestination) {
+      setMode("destination");
+    }
+    setSelectedId(null);
+    setPickedStopId(null);
+  }
+
+  function toggleOperator(operator: Operator) {
+    setHiddenOps((current) => {
+      const next = new Set(current);
+      if (next.has(operator)) {
+        next.delete(operator);
+      } else {
+        next.add(operator);
+      }
+      return next;
+    });
+    setSelectedId(null);
+    setPickedStopId(null);
   }
 
   function startTrip() {
-    if (!selected) {
+    if (!focused) {
       return;
     }
-    setStartedId(selected.journey.id);
+    setStartedId(focused.journey.id);
     setScreen("depart");
   }
 
@@ -404,11 +487,14 @@ export function PlannerApp() {
     setPickedStopId(null);
   }
 
-  const alert = visibleError ?? (settled ? refreshNote : null) ?? locateError;
-  const firstLeg = selected?.journey.legs[0];
-  const legend: Operator[] = ["KMB", "LWB", "CTB", "GMB", "MTR"];
-  const signal = visiblePlan?.sample || stopsSample ? "sample" : "live";
+  const alert = visibleError ?? (settled ? refreshNote : null) ?? stopsNote;
+  const firstLeg = focused?.journey.legs[0];
+  const showingSample = visiblePlan?.sample === true || (stopsSample && !visiblePlan);
   const detailStop = timeline.find((stop) => stop.id === pickedStopId) ?? timeline[0] ?? null;
+  const originLabel = !origin || gpsFollow ? "目前位置" : "已選起點";
+  const destinationLabel = destination ? "已選目的地" : "點地圖選目的地";
+  const operatorsHidden = hiddenOps.size === OPERATORS.length;
+  const filteredEmpty = !operatorsHidden && allJourneys.length > 0 && journeys.length === 0;
 
   return (
     <div className="planner">
@@ -417,6 +503,9 @@ export function PlannerApp() {
           <TransitMap
             origin={origin}
             destination={destination}
+            originIsLive={gpsFollow && liveFix !== null}
+            liveFix={liveFix}
+            navigateFrom={navigateFrom}
             stops={pins}
             journey={drawn}
             selectedStopId={activeStopId}
@@ -426,19 +515,25 @@ export function PlannerApp() {
             onSelectStop={setPickedStopId}
           />
           {walkChip ? <p className="walk-chip">{walkChip}</p> : null}
+          <GpsStatus fix={liveFix} failure={gpsFailure} />
+          <button
+            type="button"
+            className="locate-fab"
+            onClick={locate}
+            aria-label={locating ? "正在定位" : "使用目前位置"}
+            aria-busy={locating}
+          >
+            {locating ? (
+              <span className="locate-spin" aria-hidden="true" />
+            ) : (
+              <Crosshair size={22} weight="bold" aria-hidden="true" />
+            )}
+          </button>
         </div>
-        <ul className="legend" aria-label="Operators">
-          {legend.map((operator) => (
-            <li key={operator}>
-              <OperatorBadge operator={operator} />
-            </li>
-          ))}
-        </ul>
       </div>
-      <section className="panel" aria-label={screen === "depart" ? "This trip" : "Journey plan"}>
+      <section className="panel" aria-label={screen === "depart" ? "這程車" : "行程"}>
         <header className="panel-head">
           <h1>HK Smart Transit</h1>
-          {screen === "plan" ? <p>The fastest trip you can still walk to.</p> : null}
         </header>
         {screen === "depart" ? (
           <DepartureScreen
@@ -447,86 +542,104 @@ export function PlannerApp() {
             refreshing={refreshing}
             sample={visiblePlan?.sample === true}
             missing={settled && !started}
+            navigateFrom={navigateFrom}
             onBack={backToTrips}
             onHighlightStop={setPickedStopId}
           />
         ) : (
           <>
-            <div className="controls">
+            <div className="od-bar" role="group" aria-label="起點與終點">
               <button
                 type="button"
-                className="choice"
+                className={origin ? "od-end" : "od-end is-empty"}
                 aria-pressed={mode === "origin"}
+                aria-label={origin ? `起點：${originLabel}` : "起點：目前位置，點地圖或使用定位"}
                 onClick={() => setMode("origin")}
               >
-                <MapPin size={18} aria-hidden="true" />
-                Origin
+                <span className="od-text">{originLabel}</span>
+              </button>
+              <button type="button" className="od-swap" aria-label="對調起點與終點" onClick={swapEnds}>
+                <ArrowsLeftRight size={18} aria-hidden="true" />
               </button>
               <button
                 type="button"
-                className="choice"
+                className={destination ? "od-end" : "od-end is-empty"}
                 aria-pressed={mode === "destination"}
+                aria-label={destination ? "終點：已選目的地" : "終點：點地圖選目的地"}
                 onClick={() => setMode("destination")}
               >
-                <MapPin size={18} aria-hidden="true" />
-                Destination
-              </button>
-              <button type="button" className="choice choice-quiet" onClick={locate}>
-                <Crosshair size={18} aria-hidden="true" />
-                My location
+                <span className="od-text">{destinationLabel}</span>
               </button>
             </div>
-            <p className="hint">
-              {stopsNote
-                ? stopsNote
-                : mode === "origin"
-                  ? "Tap the map to set where you are, or a stop to walk there."
-                  : "Tap the map to set where you are going, or a stop to walk there."}
-            </p>
+            {visiblePlan || showingSample || loading ? (
+              <div className="status-row">
+                {visiblePlan ? (
+                  <span className="status-pill">
+                    <PersonSimpleWalk size={16} aria-hidden="true" />
+                    全程步行 {formatWalkMinutes(visiblePlan.walkOnlyMin)}
+                  </span>
+                ) : null}
+                {showingSample ? <span className="status-pill status-pill-sample">樣本</span> : null}
+                {loading ? <span className="status-pill">正在規劃</span> : null}
+              </div>
+            ) : null}
+            <div className="op-filters" role="group" aria-label="營運商">
+              {OPERATORS.map((operator) => {
+                const shown = operatorShown(operator);
+                return (
+                  <button
+                    key={operator}
+                    type="button"
+                    className="op-filter"
+                    aria-pressed={shown}
+                    aria-label={shown ? `顯示${OPERATOR_LABEL[operator]}` : `隱藏${OPERATOR_LABEL[operator]}`}
+                    onClick={() => toggleOperator(operator)}
+                  >
+                    <span aria-hidden="true">
+                      <OperatorBadge operator={operator} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
             {alert ? (
               <div className="alert" role="alert">
                 <Warning size={18} aria-hidden="true" />
                 <p>{alert}</p>
-                {visibleError || refreshNote ? (
+                {visibleError || refreshNote || stopsNote ? (
                   <button type="button" onClick={() => setRetry((count) => count + 1)}>
                     <ArrowClockwise size={16} aria-hidden="true" />
-                    Try again
+                    再試一次
                   </button>
                 ) : null}
               </div>
             ) : null}
             <div className="results" aria-busy={loading || refreshing}>
-              {loading ? <p className="status">Checking which trips you can still walk to.</p> : null}
-              {!loading && !origin ? <p className="status">Set an origin to see nearby stops.</p> : null}
+              {loading ? <p className="status">正在查看仍趕得及的班次。</p> : null}
+              {!loading && !origin ? <p className="status">請先設定起點，以查看附近車站。</p> : null}
               {!loading && origin && !destination ? (
                 <p className="status">
                   {visibleStops.length > 0
-                    ? `${visibleStops.length} stops nearby. Set a destination to plan.`
-                    : "Set a destination to plan."}
+                    ? `附近有 ${visibleStops.length} 個車站。請設定目的地。`
+                    : "請設定目的地以規劃行程。"}
                 </p>
               ) : null}
-              {!loading && visiblePlan && journeys.length === 0 ? (
+              {!loading && operatorsHidden ? <p className="status">請選擇最少一個營運商。</p> : null}
+              {!loading && filteredEmpty ? <p className="status">沒有符合所選營運商的班次。</p> : null}
+              {!loading && visiblePlan && journeys.length === 0 && !operatorsHidden && !filteredEmpty ? (
                 <p className="status">
-                  No trip you can walk to in time.
-                  {visiblePlan.omitted.miss > 0
-                    ? " Earlier vehicles were skipped because the walk takes longer than their arrival."
-                    : ""}
+                  沒有趕得及步行抵達的班次。
+                  {visiblePlan.omitted.miss > 0 ? "較早的班次因步行時間來不及，已略過。" : ""}
                 </p>
-              ) : null}
-              {visiblePlan?.sample ? <p className="status">Sample trips for Central and Admiralty.</p> : null}
-              {visiblePlan ? (
-                <p className="walk-note">Walking the whole way is about {minutes(visiblePlan.walkOnlyMin)}.</p>
               ) : null}
               {visiblePlan && visiblePlan.errors.length > 0 && journeys.length > 0 ? (
-                <p className="status">
-                  Some live times did not come back. The trips below use the times that did.
-                </p>
+                <p className="status">部分即時班次未返回，以下顯示已取得的時間。</p>
               ) : null}
               <ol className="journeys">
                 {journeys.map((item) => {
                   const leg = item.journey.legs[0];
                   const shape = item.geometry[0];
-                  const current = item.journey.id === selected?.journey.id;
+                  const current = detailOpen && item.journey.id === focused?.journey.id;
                   if (!leg) {
                     return null;
                   }
@@ -538,10 +651,13 @@ export function PlannerApp() {
                         destination={placeName(leg.destinationLabel) || placeName(shape?.alightName)}
                         stopName={shape ? placeName(shape.boardName) : ""}
                         etaMin={leg.catchableEtaMin}
-                        signal={signal}
+                        signal={visiblePlan?.sample || stopsSample ? "sample" : "live"}
                         warning={etaWarningFromTags(item.journey.tags)}
                         pressed={current}
-                        onSelect={() => setSelectedId(item.journey.id)}
+                        onSelect={() => {
+                          setSelectedId(current ? null : item.journey.id);
+                          setPickedStopId(null);
+                        }}
                       />
                       {item.journey.legs.slice(1).map((extra, index) => {
                         const extraShape = item.geometry[index + 1];
@@ -553,12 +669,11 @@ export function PlannerApp() {
                             destination={placeName(extra.destinationLabel) || placeName(extraShape?.alightName)}
                             stopName={extraShape ? placeName(extraShape.boardName) : "轉車"}
                             etaMin={extra.catchableEtaMin}
-                            signal={signal}
+                            signal={visiblePlan?.sample || stopsSample ? "sample" : "live"}
                             warning={etaWarningFromTags(extra.tags)}
                           />
                         );
                       })}
-                      <WarningTags tags={item.journey.tags} />
                       {current && detailStop ? (
                         <div className="route-detail">
                           <StopTimeline
@@ -569,6 +684,7 @@ export function PlannerApp() {
                           <NavigateLink
                             destination={detailStop.location}
                             stopName={detailStop.name}
+                            origin={navigateFrom}
                             onHighlight={() => setPickedStopId(detailStop.id)}
                           />
                           <p className="walk-hint">地圖虛線是步行方向。按鈕會開啟 Google 地圖步行路線。</p>
@@ -611,13 +727,14 @@ export function PlannerApp() {
                                   destination={placeName(row.destination)}
                                   stopName={placeName(stop.name)}
                                   etaMin={row.etaMin}
-                                  signal={row.etaMin === null ? null : signal}
+                                  signal={row.etaMin === null ? null : stopsSample ? "sample" : "live"}
                                   warning={departureWarning(row)}
                                 />
                               ))}
                               <NavigateLink
                                 destination={stop.location}
                                 stopName={placeName(stop.name)}
+                                origin={navigateFrom}
                                 onHighlight={() => setPickedStopId(id)}
                               />
                             </div>
@@ -629,20 +746,16 @@ export function PlannerApp() {
                 </section>
               ) : null}
             </div>
-            {selected && firstLeg ? (
+            {focused && firstLeg ? (
               <div className="start-bar">
                 <p id="start-help" className="start-help">
-                  {serviceName(firstLeg.route)} · walk {duration(selected.journey.walkToStopMin)}
+                  {serviceName(firstLeg.route)} · 步行 {formatWalkMinutes(focused.journey.walkToStopMin)}
                 </p>
                 <button type="button" className="start-trip" aria-describedby="start-help" onClick={startTrip}>
-                  Start this trip
+                  開始這程
                 </button>
                 <p className="freshness" role="status" aria-atomic="true">
-                  {refreshing
-                    ? "Checking live times."
-                    : visiblePlan
-                      ? `Times refresh every 30 seconds. Updated ${clock(visiblePlan.generatedAt)}.`
-                      : "Times refresh every 30 seconds."}
+                  {freshness(refreshing, visiblePlan ? clock(visiblePlan.generatedAt) : null)}
                 </p>
               </div>
             ) : null}
