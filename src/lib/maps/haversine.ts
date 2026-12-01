@@ -9,10 +9,10 @@ import type { WalkEstimate, WalkTimeProvider, WalkTimeRequest } from "./types";
 const EARTH_RADIUS_M = 6_371_000;
 
 /**
- * Straight-line distance is shorter than a street walk.
- * 1.3 is only a baseline until OSRM or Google supplies a path.
+ * Hong Kong road correction. Walk minutes are
+ * straight-line metres * 1.35 / 75 metres per minute.
  */
-const STREET_CIRCUITY = 1.3;
+const STREET_CIRCUITY = 1.35;
 
 /** 4.5 km/h, a planning speed for a level walk. */
 const WALK_METRES_PER_MIN = 75;
