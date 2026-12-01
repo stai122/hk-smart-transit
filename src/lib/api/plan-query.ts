@@ -1,7 +1,8 @@
-import { loadTransitCatalog } from "@/lib/data";
 import { planCatchableJourneys, type PlanDeps } from "@/services/routing";
 import type { GeoPoint, PlanApiResponse } from "@/lib/types";
 import { formatHongKongIso, HK_TIMEZONE } from "@/lib/types";
+
+import { INDEX_NOT_READY } from "./messages";
 
 const MAX_LIMIT = 8;
 
@@ -78,7 +79,7 @@ export async function queryPlan(
   if (!catalog) {
     return {
       status: 503,
-      body: { error: "Local transit index is missing. Run npm run sync." },
+      body: { error: INDEX_NOT_READY },
     };
   }
   const departAt = new Date(query.departAt);
@@ -99,22 +100,11 @@ export async function queryPlan(
       origin: query.origin,
       destination: query.destination,
       indexGeneratedAt: catalog.index.generatedAt,
+      sample: catalog.index.source === "demo",
       walkOnlyMin: result.walkOnlyMin,
       journeys: result.journeys,
       omitted: result.omitted,
       errors: result.errors,
     },
-  };
-}
-
-/** Used by the route handler. Tests call {@link queryPlan} with a fixture catalog. */
-export function planDepsFromDisk(
-  now: Date,
-  clients: Omit<PlanDeps, "now" | "catalog" | "limit">,
-): Omit<PlanDeps, "limit" | "catalog"> & { catalog: PlanDeps["catalog"] | null } {
-  return {
-    now,
-    catalog: loadTransitCatalog(),
-    ...clients,
   };
 }

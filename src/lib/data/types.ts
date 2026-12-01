@@ -79,6 +79,11 @@ export interface TransitIndex {
   version: 1;
   generatedAt: string;
   /**
+   * The committed Central–Admiralty sample. A file from `npm run sync` omits this.
+   * Sample departures are served only for this index.
+   */
+  source?: "demo";
+  /**
    * Public route numbers present in both the KMB/LWB route list and the Citybus list.
    * Shared numbers are treated as jointly operated and merged by `/api/eta`.
    */

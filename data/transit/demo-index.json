@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-01T00:00:00.000Z",
+  "source": "demo",
+  "jointRouteNumbers": [],
+  "kmb": {
+    "stops": [
+      {
+        "id": "K-CEN",
+        "name": { "en": "Central (Exchange Square)", "tc": "中環（交易廣場）", "sc": "中环（交易广场）" },
+        "lat": 22.2849,
+        "lng": 114.1581
+      },
+      {
+        "id": "K-ADM",
+        "name": { "en": "Admiralty (Queensway)", "tc": "金鐘（金鐘道）", "sc": "金钟（金钟道）" },
+        "lat": 22.2784,
+        "lng": 114.1652
+      }
+    ],
+    "variants": [
+      {
+        "route": "12",
+        "bound": "O",
+        "serviceType": 1,
+        "origin": { "en": "Central", "tc": "中環", "sc": "中环" },
+        "destination": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
+        "stopIds": ["K-CEN", "K-ADM"]
+      },
+      {
+        "route": "101",
+        "bound": "O",
+        "serviceType": 1,
+        "origin": { "en": "Central", "tc": "中環", "sc": "中环" },
+        "destination": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
+        "stopIds": ["K-CEN", "K-ADM"]
+      }
+    ]
+  },
+  "ctb": {
+    "stops": [
+      {
+        "id": "C-CEN",
+        "name": { "en": "Central Ferry Piers", "tc": "中環碼頭", "sc": "中环码头" },
+        "lat": 22.2865,
+        "lng": 114.1572
+      },
+      {
+        "id": "C-ADM",
+        "name": { "en": "Admiralty Station", "tc": "金鐘站", "sc": "金钟站" },
+        "lat": 22.2788,
+        "lng": 114.1646
+      }
+    ],
+    "variants": [
+      {
+        "route": "2",
+        "direction": "outbound",
+        "origin": { "en": "Central", "tc": "中環", "sc": "中环" },
+        "destination": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
+        "stopIds": ["C-CEN", "C-ADM"]
+      }
+    ]
+  },
+  "gmb": {
+    "stops": [
+      {
+        "id": "2001",
+        "name": { "en": "Aberdeen", "tc": "香港仔", "sc": "香港仔" },
+        "lat": 22.248,
+        "lng": 114.155
+      },
+      {
+        "id": "2002",
+        "name": { "en": "Central (Ice House Street)", "tc": "中環（雪廠街）", "sc": "中环（雪厂街）" },
+        "lat": 22.2816,
+        "lng": 114.1576
+      },
+      {
+        "id": "2003",
+        "name": { "en": "Admiralty (Tamar Street)", "tc": "金鐘（添馬街）", "sc": "金钟（添马街）" },
+        "lat": 22.2802,
+        "lng": 114.1655
+      }
+    ],
+    "routes": [
+      {
+        "region": "HKI",
+        "routeId": 9001,
+        "routeCode": "4",
+        "description": { "en": "Central to Admiralty", "tc": "中環至金鐘", "sc": "中环至金钟" },
+        "directions": [
+          {
+            "routeSeq": 1,
+            "origin": { "en": "Aberdeen", "tc": "香港仔", "sc": "香港仔" },
+            "destination": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
+            "stops": [
+              { "stopSeq": 1, "stopId": "2001" },
+              { "stopSeq": 2, "stopId": "2002" },
+              { "stopSeq": 3, "stopId": "2003" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "mtr": {
+    "linesCsv": "demo",
+    "coordinateSource": "Sample coordinates for Central and Admiralty. Not a live OpenStreetMap join.",
+    "stations": [
+      {
+        "code": "CEN",
+        "stationId": "1",
+        "name": { "en": "Central", "tc": "中環", "sc": "中环" },
+        "lat": 22.2819,
+        "lng": 114.1583,
+        "lines": ["ISL"]
+      },
+      {
+        "code": "ADM",
+        "stationId": "2",
+        "name": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
+        "lat": 22.2794,
+        "lng": 114.1646,
+        "lines": ["ISL"]
+      }
+    ],
+    "sequences": [
+      { "line": "ISL", "direction": "UT", "stations": ["CEN", "ADM"] }
+    ],
+    "rideEdges": [
+      { "from": "CEN", "to": "ADM", "line": "ISL", "direction": "UT" }
+    ],
+    "interchanges": []
+  }
+}

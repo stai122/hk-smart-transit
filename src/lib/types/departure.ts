@@ -71,6 +71,8 @@ export interface NearbyApiResponse {
   origin: GeoPoint;
   radiusM: number;
   indexGeneratedAt: string | null;
+  /** True when the committed sample index is in use. */
+  sample?: boolean;
   stops: NearbyStop[];
   errors: OperatorError[];
 }

@@ -36,6 +36,8 @@ export interface PlanApiResponse {
   origin: GeoPoint;
   destination: GeoPoint;
   indexGeneratedAt: string;
+  /** True when the committed sample index is in use. */
+  sample?: boolean;
   /**
    * Straight-line walk for the whole trip, buffers included, with no ride.
    * It is not a ranked journey.

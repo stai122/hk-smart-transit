@@ -15,6 +15,9 @@ import type { MtrClient } from "../../lib/transit-apis/mtr";
 import type { MtrScheduleResponse } from "../../lib/transit-apis/mtr/types";
 import type { LocalizedText } from "../../lib/types";
 import { readMapPoint } from "../../components/planner/points";
+import { createDemoClients } from "../../lib/data/demo-clients";
+import { loadTransitCatalog } from "../../lib/data/load";
+import { INDEX_NOT_READY } from "../../lib/api/messages";
 import { gmbFeedIndicatesFull, planCatchableJourneys, type PlanDeps } from "./plan";
 
 const now = new Date("2026-12-01T12:00:00.000Z");
@@ -511,6 +514,35 @@ test("a missing map coordinate is not treated as zero", () => {
   );
   assert.equal(point?.lat, 22.28);
   assert.equal(point?.lng, 114.16);
+});
+
+test("the sample index plans a catchable Central to Admiralty trip", async () => {
+  process.env.TRANSIT_INDEX_PATH = "/tmp/hk-smart-transit-missing-index.json";
+  const catalog = loadTransitCatalog();
+  assert.ok(catalog);
+  assert.equal(catalog.index.source, "demo");
+  const clients = createDemoClients(now);
+  const result = await planCatchableJourneys(
+    {
+      origin: { lat: 22.2849, lng: 114.1581 },
+      destination: { lat: 22.2784, lng: 114.1652 },
+      departAt: now.toISOString(),
+    },
+    { now, catalog, ...clients },
+  );
+  assert.ok(result.journeys.length >= 1);
+  const first = result.journeys[0]?.journey.legs[0];
+  assert.equal(first?.operator, "KMB");
+  assert.equal(first?.route.operator === "KMB" && first.route.route, "12");
+  assert.equal(
+    result.journeys.some((item) => item.journey.tags.includes("gmb-possibly-full")),
+    true,
+  );
+  assert.equal(
+    result.journeys.some((item) => item.journey.tags.includes("mtr-delay")),
+    true,
+  );
+  assert.equal(INDEX_NOT_READY.includes("npm"), false);
 });
 
 test("plan query rejects bad input and a missing index", async () => {

@@ -235,7 +235,7 @@ Proxies the official feeds and returns `RealtimeDeparture` rows in `Asia/Hong_Ko
 
 Needs the index. Returns the nearest stops across KMB/LWB, Citybus, green minibuses, and MTR, with straight-line distance and a walk estimate from the Phase 1 haversine provider (metres × 1.35 / 75, plus the traffic-light or MTR entry buffer). ETAs for those stops are fetched in parallel. Citybus has no all-routes stop ETA, so each Citybus stop is limited to 4 routes from the index.
 
-`CatchableJourneyResult` is what `/api/plan` builds from these departures. A checkout without `data/transit/index.json` has no stop coordinates: run `npm run sync` before nearby or plan can return a full result. That file stays gitignored. Tests use a small in-memory index and do not call the live feeds.
+`CatchableJourneyResult` is what `/api/plan` builds from these departures. `data/transit/index.json` stays gitignored. When that file is absent, the app uses the committed Central–Admiralty sample in `data/transit/demo-index.json`, with sample departures, so the map can still show stops and a plan. `npm run sync` replaces that sample with the full stop list and live feeds. Tests use fixtures and do not call the live feeds.
 
 ## Scripts
 

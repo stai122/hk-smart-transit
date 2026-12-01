@@ -236,13 +236,15 @@ export function PlannerApp() {
   return (
     <div className="planner">
       <div className="map-pane">
-        <TransitMap
-          origin={origin}
-          destination={destination}
-          stops={visibleStops}
-          journey={drawn}
-          onPick={pick}
-        />
+        <div className="map-stage">
+          <TransitMap
+            origin={origin}
+            destination={destination}
+            stops={visibleStops}
+            journey={drawn}
+            onPick={pick}
+          />
+        </div>
         <ul className="legend" aria-label="Operators">
           {(Object.keys(OPERATOR_LABEL) as (keyof typeof OPERATOR_LABEL)[]).map((operator) => (
             <li key={operator}>
@@ -317,6 +319,9 @@ export function PlannerApp() {
                 ? " Earlier vehicles were skipped because the walk takes longer than their arrival."
                 : ""}
             </p>
+          ) : null}
+          {visiblePlan?.sample ? (
+            <p className="status">Sample trips for Central and Admiralty.</p>
           ) : null}
           {visiblePlan ? (
             <p className="walk-note">Walking the whole way is about {minutes(visiblePlan.walkOnlyMin)}.</p>

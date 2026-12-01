@@ -18,7 +18,7 @@ import type {
 import { formatHongKongIso, HK_TIMEZONE } from "@/lib/types";
 
 import type { EtaDeps } from "./eta-query";
-import { errorMessage } from "./messages";
+import { errorMessage, INDEX_NOT_READY } from "./messages";
 
 const MAX_RADIUS_M = 1200;
 const MAX_LIMIT = 25;
@@ -129,7 +129,7 @@ export async function queryNearby(
     return {
       status: 503,
       body: {
-        error: "Local transit index is missing. Run npm run sync.",
+        error: INDEX_NOT_READY,
       },
     };
   }
@@ -164,6 +164,7 @@ export async function queryNearby(
       origin: query.origin,
       radiusM: query.radiusM,
       indexGeneratedAt: catalog.index.generatedAt,
+      sample: catalog.index.source === "demo",
       stops,
       errors,
     },
