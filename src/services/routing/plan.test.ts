@@ -534,6 +534,11 @@ test("the sample index plans a catchable Central to Admiralty trip", async () =>
   const first = result.journeys[0]?.journey.legs[0];
   assert.equal(first?.operator, "KMB");
   assert.equal(first?.route.operator === "KMB" && first.route.route, "12");
+  assert.equal(first?.catchability, "hurry");
+  assert.equal(
+    result.journeys.some((item) => item.journey.tags.includes("hurry-to-catch")),
+    true,
+  );
   assert.equal(
     result.journeys.some((item) => item.journey.tags.includes("gmb-possibly-full")),
     true,

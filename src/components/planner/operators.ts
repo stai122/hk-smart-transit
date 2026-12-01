@@ -1,4 +1,4 @@
-import type { Operator, RouteIdentity } from "@/lib/types";
+import { MTR_LINE_LABELS, type Operator, type RouteIdentity } from "@/lib/types";
 
 /** Functional colors so stops can be told apart. Always pair them with the operator name. */
 export const OPERATOR_COLOR: Record<Operator, string> = {
@@ -16,6 +16,13 @@ export const OPERATOR_LABEL: Record<Operator, string> = {
   MTR: "MTR",
   GMB: "Minibus",
 };
+
+export function serviceName(route: RouteIdentity): string {
+  if (route.operator === "MTR") {
+    return MTR_LINE_LABELS[route.line].en;
+  }
+  return `${OPERATOR_LABEL[route.operator]} ${routeNumber(route)}`;
+}
 
 export function routeNumber(route: RouteIdentity): string {
   switch (route.operator) {

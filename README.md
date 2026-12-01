@@ -267,14 +267,19 @@ Tags on the journey:
 - `gmb-possibly-full` — the green-minibus feed has `stop_seq` after 1, or its remarks say the vehicle is full (for example `滿座`).
 - `mtr-delay` — the MTR feed reports `isdelay`.
 
-The home page is an OpenStreetMap map. Tap to set an origin and a destination, or use My location. Nearby stops and the selected journey are drawn on the map. The page does not auto-refresh.
+The home page is an OpenStreetMap map. Tap to set an origin and a destination, or use My location. Nearby stops and the selected journey are drawn on the map. On a short phone, the map fits both markers with padding so neither is clipped.
 
 Project skills for later UI work live in `.cursor/skills/impeccable` and `.cursor/skills/ui-ux-pro-max`. The map follows the minimal transit system in `design-system/hk-smart-transit/`.
+
+## Phase 4: one-tap departure and live refresh
+
+After a trip is chosen, **Start this trip** opens the next departure, the walk to the stop, and any warnings (Hurry, May be full, Delayed). The plan and that screen ask for fresh times every 30 seconds. Map taps wait 300ms before a new plan. Live ETA calls share a 15-second cache, duplicate calls in flight, and at most 3 official requests at once. Each live call gives up after 10 seconds. Static downloads used to build the stop index do not use that gate.
+
+The page says when times were updated. It does not tell anyone to run a developer command.
 
 ## Later phases
 
 These are not in this tree:
 
-- The one-tap departure screen and 30-second auto-refresh.
 - Vercel production deploy configuration.
 - Google or OSRM walk times. Both providers are still unwired stubs.

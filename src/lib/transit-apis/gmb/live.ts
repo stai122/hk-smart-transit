@@ -1,5 +1,6 @@
 import { GMB_API_BASE } from "../endpoints";
 import { fetchJson } from "../http";
+import { fetchLiveJson } from "../live-gate";
 import type { GmbClient } from "./client";
 import type {
   GmbRouteCodesResponse,
@@ -32,10 +33,10 @@ export const gmbClient: GmbClient = {
     return fetchJson<GmbStopDetailResponse>(gmbUrl(`/stop/${stopId}`));
   },
   getStopEta(stopId) {
-    return fetchJson<GmbStopEtaResponse>(gmbUrl(`/eta/stop/${stopId}`));
+    return fetchLiveJson<GmbStopEtaResponse>(gmbUrl(`/eta/stop/${stopId}`));
   },
   getRouteStopEta(routeId, routeSeq, stopSeq) {
-    return fetchJson<GmbRouteStopEtaResponse>(
+    return fetchLiveJson<GmbRouteStopEtaResponse>(
       gmbUrl(`/eta/route-stop/${routeId}/${routeSeq}/${stopSeq}`),
     );
   },

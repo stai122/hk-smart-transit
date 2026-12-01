@@ -1,5 +1,6 @@
 import { CTB_API_BASE } from "../endpoints";
 import { fetchJson } from "../http";
+import { fetchLiveJson } from "../live-gate";
 import type { CtbClient } from "./client";
 import type {
   CtbEtaResponse,
@@ -31,7 +32,7 @@ export const ctbClient: CtbClient = {
     );
   },
   getRouteStopEta(stopId, route) {
-    return fetchJson<CtbEtaResponse>(
+    return fetchLiveJson<CtbEtaResponse>(
       ctbUrl(`/eta/CTB/${encodeURIComponent(stopId)}/${encodeURIComponent(route)}`),
     );
   },
