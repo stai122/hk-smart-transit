@@ -48,6 +48,11 @@ interface LegDraftBase {
    */
   stopSeq: number | null;
   /**
+   * The green-minibus feed text says this departure is full.
+   * Mid-route boardings are tagged as well, even when this is unset.
+   */
+  possiblyFull?: boolean;
+  /**
    * Minutes of walking that end at this boarding point.
    * First leg: access walk from the origin, buffers included.
    * Later legs: transfer walk after the previous vehicle arrives, buffers included.

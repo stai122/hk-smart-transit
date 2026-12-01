@@ -13,6 +13,10 @@ export function transitIndexPath(): string {
   return process.env.TRANSIT_INDEX_PATH ?? path.join(DEFAULT_DIR, "index.json");
 }
 
+export function demoIndexPath(): string {
+  return path.join(DEFAULT_DIR, "demo-index.json");
+}
+
 export function readTransitIndex(filePath = transitIndexPath()): TransitIndex | null {
   try {
     const text = readFileSync(/* turbopackIgnore: true */ filePath, "utf8");
@@ -26,9 +30,7 @@ export function readTransitIndex(filePath = transitIndexPath()): TransitIndex | 
   }
 }
 
-/** Load and cache the on-disk index. Returns null until the sync script has been run. */
-export function loadTransitCatalog(): TransitCatalog | null {
-  const filePath = transitIndexPath();
+function loadCached(filePath: string): TransitCatalog | null {
   try {
     const statKey = readFileSync(/* turbopackIgnore: true */ filePath).byteLength.toString();
     if (cached && cached.path === filePath && cached.mtimeKey === statKey) {
@@ -44,4 +46,12 @@ export function loadTransitCatalog(): TransitCatalog | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Load the synced index when it exists. Otherwise use the committed
+ * Central–Admiralty sample so the map can still show stops and a plan.
+ */
+export function loadTransitCatalog(): TransitCatalog | null {
+  return loadCached(transitIndexPath()) ?? loadCached(demoIndexPath());
 }

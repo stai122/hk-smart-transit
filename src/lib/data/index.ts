@@ -10,7 +10,7 @@ export type {
   KmbStopVisit,
   TransitCatalog,
 } from "./catalog";
-export { loadTransitCatalog, readTransitIndex, transitIndexPath } from "./load";
+export { demoIndexPath, loadTransitCatalog, readTransitIndex, transitIndexPath } from "./load";
 export { emptyTransitIndex } from "./types";
 export type {
   IndexCtbVariant,

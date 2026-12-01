@@ -4,8 +4,8 @@ import type { GeoPoint } from "@/lib/types";
 export type WalkProviderId = "haversine" | "google" | "osrm";
 
 /**
- * Map UI is a later phase (Leaflet + OpenStreetMap, or Google).
- * Phase 1 only names the module so the walk estimator can sit behind it.
+ * Leaflet + OpenStreetMap is the map UI. Google remains an alternate id
+ * for a later walk provider. This module still only names that choice.
  */
 export type MapModuleId = "leaflet-osm" | "google";
 

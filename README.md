@@ -1,8 +1,8 @@
 # HK Smart Transit
 
-A no-ads, minimal full-stack PWA for Hong Kong commuting. It will unify real-time ETAs for KMB, LWB, Citybus (CTB), MTR heavy rail, and green minibuses (GMB), and rank the fastest way to a destination using live catchability: a trip is skipped when the passenger cannot walk to the stop in time.
+A no-ads, minimal full-stack PWA for Hong Kong commuting. It unifies real-time ETAs for KMB, LWB, Citybus (CTB), MTR heavy rail, and green minibuses (GMB), and ranks the fastest way to a destination using live catchability: a trip is skipped when the passenger cannot walk to the stop in time.
 
-Phase 1 is the app shell, the PWA baseline, the folder layout, and the shared TypeScript model. Phase 2 adds the static index and the `/api/eta` and `/api/nearby` proxies. Journey search and the map UI come later.
+Phase 1 is the app shell and the shared types. Phase 2 adds the static index and the `/api/eta` and `/api/nearby` proxies. Phase 3 adds `GET /api/plan` and the map on the home page.
 
 ## Phase 1 directory tree
 
@@ -235,7 +235,7 @@ Proxies the official feeds and returns `RealtimeDeparture` rows in `Asia/Hong_Ko
 
 Needs the index. Returns the nearest stops across KMB/LWB, Citybus, green minibuses, and MTR, with straight-line distance and a walk estimate from the Phase 1 haversine provider (metres × 1.35 / 75, plus the traffic-light or MTR entry buffer). ETAs for those stops are fetched in parallel. Citybus has no all-routes stop ETA, so each Citybus stop is limited to 4 routes from the index.
 
-`/api/plan`, the journey search, the map, and Vercel deploy are still later phases. `CatchableJourneyResult` is unchanged and is what the planner should build from these departures.
+`CatchableJourneyResult` is what `/api/plan` builds from these departures. `data/transit/index.json` stays gitignored. When that file is absent, the app uses the committed Central–Admiralty sample in `data/transit/demo-index.json`, with sample departures, so the map can still show stops and a plan. `npm run sync` replaces that sample with the full stop list and live feeds. Tests use fixtures and do not call the live feeds.
 
 ## Scripts
 
@@ -249,14 +249,32 @@ npm run build
 npm run start
 ```
 
-`npm test` checks departure mapping and the eta/nearby query shape with fixtures, so a flaky official feed does not fail CI. `npm run lint`, `npx tsc --noEmit`, and `npm run build` pass. The production build prerenders `/`, `/manifest.webmanifest`, `/icon.png`, and `/apple-icon.png`. `/api/eta` and `/api/nearby` stay dynamic.
+`npm test` checks departure mapping, the eta/nearby query shape, and the planner with fixtures, so a flaky official feed does not fail CI. Do not commit `data/transit/index.json`. `npm run lint`, `npx tsc --noEmit`, and `npm run build` pass. The production build prerenders `/`, `/manifest.webmanifest`, `/icon.png`, and `/apple-icon.png`. `/api/eta`, `/api/nearby`, and `/api/plan` stay dynamic.
 
 The service worker is registered only when `NODE_ENV` is `production`. It precaches the PWA icons and does not cache navigations or `/api`.
+
+## Phase 3: fastest arrival and the map
+
+`GET /api/plan?originLat=22.28&originLng=114.16&destLat=22.30&destLng=114.17`
+
+Optional `departAt` is an ISO timestamp (default: now). Optional `limit` is 1 to 8 (default 5).
+
+The planner looks for a direct KMB, LWB, Citybus, or green-minibus ride, a direct MTR ride, or one MTR interchange. Walk time is straight-line metres × `STREET_CIRCUITY` (1.35) / 75 metres per minute, plus the traffic-light buffer. Boarding an MTR station also adds the 3-minute entry buffer. An in-station interchange uses that same 3 minutes and does not add the traffic-light buffer again. A departure is kept only when `assessCatchability` says `catchable` or `hurry`. A null ETA is dropped, not replaced with a timetable. Results are ranked by destination arrival.
+
+Tags on the journey:
+
+- `hurry-to-catch` — the ETA is inside the 2-minute hurry window.
+- `gmb-possibly-full` — the green-minibus feed has `stop_seq` after 1, or its remarks say the vehicle is full (for example `滿座`).
+- `mtr-delay` — the MTR feed reports `isdelay`.
+
+The home page is an OpenStreetMap map. Tap to set an origin and a destination, or use My location. Nearby stops and the selected journey are drawn on the map. The page does not auto-refresh.
+
+Project skills for later UI work live in `.cursor/skills/impeccable` and `.cursor/skills/ui-ux-pro-max`. The map follows the minimal transit system in `design-system/hk-smart-transit/`.
 
 ## Later phases
 
 These are not in this tree:
 
-- `POST /api/plan` and the fastest-arrival routing engine in `src/services/routing`.
-- Map UI (Leaflet + OpenStreetMap), swapping in Google or OSRM for walk time through `src/lib/maps`.
-- One-tap shortcut UI and Vercel deploy configuration.
+- The one-tap departure screen and 30-second auto-refresh.
+- Vercel production deploy configuration.
+- Google or OSRM walk times. Both providers are still unwired stubs.

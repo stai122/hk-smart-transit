@@ -50,7 +50,10 @@ function tagsForLeg(
   if (catchability === "hurry") {
     tags.push("hurry-to-catch");
   }
-  if (leg.operator === "GMB" && leg.stopSeq !== null && leg.stopSeq > 1) {
+  if (
+    leg.operator === "GMB" &&
+    ((leg.stopSeq !== null && leg.stopSeq > 1) || leg.possiblyFull === true)
+  ) {
     tags.push("gmb-possibly-full");
   }
   if (leg.operator === "MTR" && leg.mtr.isDelay) {

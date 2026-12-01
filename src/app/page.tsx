@@ -1,5 +1,5 @@
-import { HomeShell } from "@/components/home-shell";
+import { PlannerApp } from "@/components/planner/planner-app";
 
 export default function Home() {
-  return <HomeShell />;
+  return <PlannerApp />;
 }

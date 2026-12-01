@@ -52,6 +52,13 @@ export type {
   RealtimeDeparture,
 } from "./departure";
 
+export type {
+  PlanApiResponse,
+  PlanLegGeometry,
+  PlanOmitted,
+  PlannedJourney,
+} from "./plan";
+
 export { JOURNEY_TAGS } from "./journey";
 
 export type {
