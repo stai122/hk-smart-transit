@@ -1,0 +1,3432 @@
+{
+  "linesCsv": "https://opendata.mtr.com.hk/data/mtr_lines_and_stations.csv",
+  "coordinateSource": "Public MTR station positions from the Lands Department location search for 港鐵 station names, converted from HK1980 to WGS84. Line order is the official mtr_lines_and_stations.csv. Heavy rail only; not a city-wide bus stop index.",
+  "stations": [
+    {
+      "code": "AWE",
+      "stationId": "56",
+      "name": {
+        "en": "AsiaWorld-Expo",
+        "tc": "博覽館",
+        "sc": "博覽館"
+      },
+      "lat": 22.321873,
+      "lng": 113.941902,
+      "lines": [
+        "AEL"
+      ]
+    },
+    {
+      "code": "AIR",
+      "stationId": "47",
+      "name": {
+        "en": "Airport",
+        "tc": "機場",
+        "sc": "機場"
+      },
+      "lat": 22.315885,
+      "lng": 113.936488,
+      "lines": [
+        "AEL"
+      ]
+    },
+    {
+      "code": "TSY",
+      "stationId": "46",
+      "name": {
+        "en": "Tsing Yi",
+        "tc": "青衣",
+        "sc": "青衣"
+      },
+      "lat": 22.358447,
+      "lng": 114.10738,
+      "lines": [
+        "AEL",
+        "TCL"
+      ]
+    },
+    {
+      "code": "KOW",
+      "stationId": "45",
+      "name": {
+        "en": "Kowloon",
+        "tc": "九龍",
+        "sc": "九龍"
+      },
+      "lat": 22.304927,
+      "lng": 114.161374,
+      "lines": [
+        "AEL",
+        "TCL"
+      ]
+    },
+    {
+      "code": "HOK",
+      "stationId": "44",
+      "name": {
+        "en": "Hong Kong",
+        "tc": "香港",
+        "sc": "香港"
+      },
+      "lat": 22.284619,
+      "lng": 114.157996,
+      "lines": [
+        "AEL",
+        "TCL"
+      ]
+    },
+    {
+      "code": "SUN",
+      "stationId": "54",
+      "name": {
+        "en": "Sunny Bay",
+        "tc": "欣澳",
+        "sc": "欣澳"
+      },
+      "lat": 22.332021,
+      "lng": 114.028855,
+      "lines": [
+        "DRL",
+        "TCL"
+      ]
+    },
+    {
+      "code": "DIS",
+      "stationId": "55",
+      "name": {
+        "en": "Disneyland Resort",
+        "tc": "迪士尼",
+        "sc": "迪士尼"
+      },
+      "lat": 22.315346,
+      "lng": 114.045115,
+      "lines": [
+        "DRL"
+      ]
+    },
+    {
+      "code": "LOW",
+      "stationId": "76",
+      "name": {
+        "en": "Lo Wu",
+        "tc": "羅湖",
+        "sc": "羅湖"
+      },
+      "lat": 22.528696,
+      "lng": 114.11339,
+      "lines": [
+        "EAL"
+      ]
+    },
+    {
+      "code": "SHS",
+      "stationId": "75",
+      "name": {
+        "en": "Sheung Shui",
+        "tc": "上水",
+        "sc": "上水"
+      },
+      "lat": 22.501378,
+      "lng": 114.127828,
+      "lines": [
+        "EAL"
+      ]
+    },
+    {
+      "code": "FAN",
+      "stationId": "74",
+      "name": {
+        "en": "Fanling",
+        "tc": "粉嶺",
+        "sc": "粉嶺"
+      },
+      "lat": 22.492063,
+      "lng": 114.138829,
+      "lines": [
+        "EAL"
+      ]
+    },
+    {
+      "code": "TWO",
+      "stationId": "73",
+      "name": {
+        "en": "Tai Wo",
+        "tc": "太和",
+        "sc": "太和"
+      },
+      "lat": 22.45104,
+      "lng": 114.161253,
+      "lines": [
+        "EAL"
+      ]
+    },
+    {
+      "code": "TAP",
+      "stationId": "72",
+      "name": {
+        "en": "Tai Po Market",
+        "tc": "大埔墟",
+        "sc": "大埔墟"
+      },
+      "lat": 22.444258,
+      "lng": 114.170296,
+      "lines": [
+        "EAL"
+      ]
+    },
+    {
+      "code": "UNI",
+      "stationId": "71",
+      "name": {
+        "en": "University",
+        "tc": "大學",
+        "sc": "大學"
+      },
+      "lat": 22.413983,
+      "lng": 114.210208,
+      "lines": [
+        "EAL"
+      ]
+    },
+    {
+      "code": "FOT",
+      "stationId": "69",
+      "name": {
+        "en": "Fo Tan",
+        "tc": "火炭",
+        "sc": "火炭"
+      },
+      "lat": 22.395393,
+      "lng": 114.198257,
+      "lines": [
+        "EAL"
+      ]
+    },
+    {
+      "code": "SHT",
+      "stationId": "68",
+      "name": {
+        "en": "Sha Tin",
+        "tc": "沙田",
+        "sc": "沙田"
+      },
+      "lat": 22.382534,
+      "lng": 114.18748,
+      "lines": [
+        "EAL"
+      ]
+    },
+    {
+      "code": "TAW",
+      "stationId": "67",
+      "name": {
+        "en": "Tai Wai",
+        "tc": "大圍",
+        "sc": "大圍"
+      },
+      "lat": 22.372842,
+      "lng": 114.178364,
+      "lines": [
+        "EAL",
+        "TML"
+      ]
+    },
+    {
+      "code": "KOT",
+      "stationId": "8",
+      "name": {
+        "en": "Kowloon Tong",
+        "tc": "九龍塘",
+        "sc": "九龍塘"
+      },
+      "lat": 22.336939,
+      "lng": 114.176527,
+      "lines": [
+        "EAL",
+        "KTL"
+      ]
+    },
+    {
+      "code": "MKK",
+      "stationId": "65",
+      "name": {
+        "en": "Mong Kok East",
+        "tc": "旺角東",
+        "sc": "旺角東"
+      },
+      "lat": 22.322129,
+      "lng": 114.172584,
+      "lines": [
+        "EAL"
+      ]
+    },
+    {
+      "code": "HUH",
+      "stationId": "64",
+      "name": {
+        "en": "Hung Hom",
+        "tc": "紅磡",
+        "sc": "紅磡"
+      },
+      "lat": 22.302631,
+      "lng": 114.181754,
+      "lines": [
+        "EAL",
+        "TML"
+      ]
+    },
+    {
+      "code": "EXC",
+      "stationId": "94",
+      "name": {
+        "en": "Exhibition Centre",
+        "tc": "會展",
+        "sc": "會展"
+      },
+      "lat": 22.281447,
+      "lng": 114.175433,
+      "lines": [
+        "EAL"
+      ]
+    },
+    {
+      "code": "ADM",
+      "stationId": "2",
+      "name": {
+        "en": "Admiralty",
+        "tc": "金鐘",
+        "sc": "金鐘"
+      },
+      "lat": 22.279011,
+      "lng": 114.165101,
+      "lines": [
+        "EAL",
+        "ISL",
+        "TWL",
+        "SIL"
+      ]
+    },
+    {
+      "code": "LMC",
+      "stationId": "78",
+      "name": {
+        "en": "Lok Ma Chau",
+        "tc": "落馬洲",
+        "sc": "落馬洲"
+      },
+      "lat": 22.514682,
+      "lng": 114.065945,
+      "lines": [
+        "EAL"
+      ]
+    },
+    {
+      "code": "CHW",
+      "stationId": "37",
+      "name": {
+        "en": "Chai Wan",
+        "tc": "柴灣",
+        "sc": "柴灣"
+      },
+      "lat": 22.264471,
+      "lng": 114.237002,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "HFC",
+      "stationId": "36",
+      "name": {
+        "en": "Heng Fa Chuen",
+        "tc": "杏花邨",
+        "sc": "杏花邨"
+      },
+      "lat": 22.276718,
+      "lng": 114.239915,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "SKW",
+      "stationId": "35",
+      "name": {
+        "en": "Shau Kei Wan",
+        "tc": "筲箕灣",
+        "sc": "筲箕灣"
+      },
+      "lat": 22.279307,
+      "lng": 114.229091,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "SWH",
+      "stationId": "34",
+      "name": {
+        "en": "Sai Wan Ho",
+        "tc": "西灣河",
+        "sc": "西灣河"
+      },
+      "lat": 22.282136,
+      "lng": 114.22215,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "TAK",
+      "stationId": "33",
+      "name": {
+        "en": "Tai Koo",
+        "tc": "太古",
+        "sc": "太古"
+      },
+      "lat": 22.285095,
+      "lng": 114.216349,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "QUB",
+      "stationId": "32",
+      "name": {
+        "en": "Quarry Bay",
+        "tc": "鰂魚涌",
+        "sc": "鰂魚涌"
+      },
+      "lat": 22.288626,
+      "lng": 114.209332,
+      "lines": [
+        "ISL",
+        "TKL"
+      ]
+    },
+    {
+      "code": "NOP",
+      "stationId": "31",
+      "name": {
+        "en": "North Point",
+        "tc": "北角",
+        "sc": "北角"
+      },
+      "lat": 22.291379,
+      "lng": 114.200463,
+      "lines": [
+        "ISL",
+        "TKL"
+      ]
+    },
+    {
+      "code": "FOH",
+      "stationId": "30",
+      "name": {
+        "en": "Fortress Hill",
+        "tc": "炮台山",
+        "sc": "炮台山"
+      },
+      "lat": 22.288132,
+      "lng": 114.193733,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "TIH",
+      "stationId": "29",
+      "name": {
+        "en": "Tin Hau",
+        "tc": "天后",
+        "sc": "天后"
+      },
+      "lat": 22.282565,
+      "lng": 114.191839,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "CAB",
+      "stationId": "28",
+      "name": {
+        "en": "Causeway Bay",
+        "tc": "銅鑼灣",
+        "sc": "銅鑼灣"
+      },
+      "lat": 22.280155,
+      "lng": 114.18395,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "WAC",
+      "stationId": "27",
+      "name": {
+        "en": "Wan Chai",
+        "tc": "灣仔",
+        "sc": "灣仔"
+      },
+      "lat": 22.277387,
+      "lng": 114.172942,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "CEN",
+      "stationId": "1",
+      "name": {
+        "en": "Central",
+        "tc": "中環",
+        "sc": "中環"
+      },
+      "lat": 22.281763,
+      "lng": 114.158758,
+      "lines": [
+        "ISL",
+        "TWL"
+      ]
+    },
+    {
+      "code": "SHW",
+      "stationId": "26",
+      "name": {
+        "en": "Sheung Wan",
+        "tc": "上環",
+        "sc": "上環"
+      },
+      "lat": 22.286519,
+      "lng": 114.15276,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "SYP",
+      "stationId": "81",
+      "name": {
+        "en": "Sai Ying Pun",
+        "tc": "西營盤",
+        "sc": "西營盤"
+      },
+      "lat": 22.286462,
+      "lng": 114.142817,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "HKU",
+      "stationId": "82",
+      "name": {
+        "en": "HKU",
+        "tc": "香港大學",
+        "sc": "香港大學"
+      },
+      "lat": 22.284659,
+      "lng": 114.135441,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "KET",
+      "stationId": "83",
+      "name": {
+        "en": "Kennedy Town",
+        "tc": "堅尼地城",
+        "sc": "堅尼地城"
+      },
+      "lat": 22.281327,
+      "lng": 114.128576,
+      "lines": [
+        "ISL"
+      ]
+    },
+    {
+      "code": "TIK",
+      "stationId": "49",
+      "name": {
+        "en": "Tiu Keng Leng",
+        "tc": "調景嶺",
+        "sc": "調景嶺"
+      },
+      "lat": 22.304271,
+      "lng": 114.252627,
+      "lines": [
+        "KTL",
+        "TKL"
+      ]
+    },
+    {
+      "code": "YAT",
+      "stationId": "48",
+      "name": {
+        "en": "Yau Tong",
+        "tc": "油塘",
+        "sc": "油塘"
+      },
+      "lat": 22.297885,
+      "lng": 114.237122,
+      "lines": [
+        "KTL",
+        "TKL"
+      ]
+    },
+    {
+      "code": "LAT",
+      "stationId": "38",
+      "name": {
+        "en": "Lam Tin",
+        "tc": "藍田",
+        "sc": "藍田"
+      },
+      "lat": 22.307005,
+      "lng": 114.233001,
+      "lines": [
+        "KTL"
+      ]
+    },
+    {
+      "code": "KWT",
+      "stationId": "15",
+      "name": {
+        "en": "Kwun Tong",
+        "tc": "觀塘",
+        "sc": "觀塘"
+      },
+      "lat": 22.31205,
+      "lng": 114.226549,
+      "lines": [
+        "KTL"
+      ]
+    },
+    {
+      "code": "NTK",
+      "stationId": "14",
+      "name": {
+        "en": "Ngau Tau Kok",
+        "tc": "牛頭角",
+        "sc": "牛頭角"
+      },
+      "lat": 22.315587,
+      "lng": 114.218957,
+      "lines": [
+        "KTL"
+      ]
+    },
+    {
+      "code": "KOB",
+      "stationId": "13",
+      "name": {
+        "en": "Kowloon Bay",
+        "tc": "九龍灣",
+        "sc": "九龍灣"
+      },
+      "lat": 22.323545,
+      "lng": 114.214042,
+      "lines": [
+        "KTL"
+      ]
+    },
+    {
+      "code": "CHH",
+      "stationId": "12",
+      "name": {
+        "en": "Choi Hung",
+        "tc": "彩虹",
+        "sc": "彩虹"
+      },
+      "lat": 22.334741,
+      "lng": 114.208703,
+      "lines": [
+        "KTL"
+      ]
+    },
+    {
+      "code": "DIH",
+      "stationId": "11",
+      "name": {
+        "en": "Diamond Hill",
+        "tc": "鑽石山",
+        "sc": "鑽石山"
+      },
+      "lat": 22.340018,
+      "lng": 114.201561,
+      "lines": [
+        "KTL",
+        "TML"
+      ]
+    },
+    {
+      "code": "WTS",
+      "stationId": "10",
+      "name": {
+        "en": "Wong Tai Sin",
+        "tc": "黃大仙",
+        "sc": "黃大仙"
+      },
+      "lat": 22.341631,
+      "lng": 114.193939,
+      "lines": [
+        "KTL"
+      ]
+    },
+    {
+      "code": "LOF",
+      "stationId": "9",
+      "name": {
+        "en": "Lok Fu",
+        "tc": "樂富",
+        "sc": "樂富"
+      },
+      "lat": 22.338066,
+      "lng": 114.187469,
+      "lines": [
+        "KTL"
+      ]
+    },
+    {
+      "code": "SKM",
+      "stationId": "7",
+      "name": {
+        "en": "Shek Kip Mei",
+        "tc": "石硤尾",
+        "sc": "石硤尾"
+      },
+      "lat": 22.331803,
+      "lng": 114.168832,
+      "lines": [
+        "KTL"
+      ]
+    },
+    {
+      "code": "PRE",
+      "stationId": "16",
+      "name": {
+        "en": "Prince Edward",
+        "tc": "太子",
+        "sc": "太子"
+      },
+      "lat": 22.324484,
+      "lng": 114.168262,
+      "lines": [
+        "KTL",
+        "TWL"
+      ]
+    },
+    {
+      "code": "MOK",
+      "stationId": "6",
+      "name": {
+        "en": "Mong Kok",
+        "tc": "旺角",
+        "sc": "旺角"
+      },
+      "lat": 22.319583,
+      "lng": 114.16931,
+      "lines": [
+        "KTL",
+        "TWL"
+      ]
+    },
+    {
+      "code": "YMT",
+      "stationId": "5",
+      "name": {
+        "en": "Yau Ma Tei",
+        "tc": "油麻地",
+        "sc": "油麻地"
+      },
+      "lat": 22.313008,
+      "lng": 114.170564,
+      "lines": [
+        "KTL",
+        "TWL"
+      ]
+    },
+    {
+      "code": "HOM",
+      "stationId": "84",
+      "name": {
+        "en": "Ho Man Tin",
+        "tc": "何文田",
+        "sc": "何文田"
+      },
+      "lat": 22.309966,
+      "lng": 114.182941,
+      "lines": [
+        "KTL",
+        "TML"
+      ]
+    },
+    {
+      "code": "WHA",
+      "stationId": "85",
+      "name": {
+        "en": "Whampoa",
+        "tc": "黃埔",
+        "sc": "黃埔"
+      },
+      "lat": 22.304723,
+      "lng": 114.189755,
+      "lines": [
+        "KTL"
+      ]
+    },
+    {
+      "code": "WKS",
+      "stationId": "103",
+      "name": {
+        "en": "Wu Kai Sha",
+        "tc": "烏溪沙",
+        "sc": "烏溪沙"
+      },
+      "lat": 22.429295,
+      "lng": 114.243815,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "MOS",
+      "stationId": "102",
+      "name": {
+        "en": "Ma On Shan",
+        "tc": "馬鞍山",
+        "sc": "馬鞍山"
+      },
+      "lat": 22.424962,
+      "lng": 114.231614,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "HEO",
+      "stationId": "101",
+      "name": {
+        "en": "Heng On",
+        "tc": "恆安",
+        "sc": "恆安"
+      },
+      "lat": 22.417968,
+      "lng": 114.225919,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "TSH",
+      "stationId": "100",
+      "name": {
+        "en": "Tai Shui Hang",
+        "tc": "大水坑",
+        "sc": "大水坑"
+      },
+      "lat": 22.407839,
+      "lng": 114.222421,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "SHM",
+      "stationId": "99",
+      "name": {
+        "en": "Shek Mun",
+        "tc": "石門",
+        "sc": "石門"
+      },
+      "lat": 22.38774,
+      "lng": 114.208401,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "CIO",
+      "stationId": "98",
+      "name": {
+        "en": "City One",
+        "tc": "第一城",
+        "sc": "第一城"
+      },
+      "lat": 22.38283,
+      "lng": 114.203485,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "STW",
+      "stationId": "97",
+      "name": {
+        "en": "Sha Tin Wai",
+        "tc": "沙田圍",
+        "sc": "沙田圍"
+      },
+      "lat": 22.377035,
+      "lng": 114.19499,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "CKT",
+      "stationId": "96",
+      "name": {
+        "en": "Che Kung Temple",
+        "tc": "車公廟",
+        "sc": "車公廟"
+      },
+      "lat": 22.374782,
+      "lng": 114.186225,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "HIK",
+      "stationId": "90",
+      "name": {
+        "en": "Hin Keng",
+        "tc": "顯徑",
+        "sc": "顯徑"
+      },
+      "lat": 22.363695,
+      "lng": 114.170826,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "KAT",
+      "stationId": "91",
+      "name": {
+        "en": "Kai Tak",
+        "tc": "啟德",
+        "sc": "啟德"
+      },
+      "lat": 22.3307,
+      "lng": 114.199479,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "SUW",
+      "stationId": "92",
+      "name": {
+        "en": "Sung Wong Toi",
+        "tc": "宋皇臺",
+        "sc": "宋皇臺"
+      },
+      "lat": 22.326827,
+      "lng": 114.190517,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "TKW",
+      "stationId": "93",
+      "name": {
+        "en": "To Kwa Wan",
+        "tc": "土瓜灣",
+        "sc": "土瓜灣"
+      },
+      "lat": 22.317048,
+      "lng": 114.187529,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "ETS",
+      "stationId": "80",
+      "name": {
+        "en": "East Tsim Sha Tsui",
+        "tc": "尖東",
+        "sc": "尖東"
+      },
+      "lat": 22.296311,
+      "lng": 114.173594,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "AUS",
+      "stationId": "111",
+      "name": {
+        "en": "Austin",
+        "tc": "柯士甸",
+        "sc": "柯士甸"
+      },
+      "lat": 22.304479,
+      "lng": 114.166503,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "NAC",
+      "stationId": "53",
+      "name": {
+        "en": "Nam Cheong",
+        "tc": "南昌",
+        "sc": "南昌"
+      },
+      "lat": 22.326551,
+      "lng": 114.15391,
+      "lines": [
+        "TML",
+        "TCL"
+      ]
+    },
+    {
+      "code": "MEF",
+      "stationId": "20",
+      "name": {
+        "en": "Mei Foo",
+        "tc": "美孚",
+        "sc": "美孚"
+      },
+      "lat": 22.338137,
+      "lng": 114.138125,
+      "lines": [
+        "TML",
+        "TWL"
+      ]
+    },
+    {
+      "code": "TWW",
+      "stationId": "114",
+      "name": {
+        "en": "Tsuen Wan West",
+        "tc": "荃灣西",
+        "sc": "荃灣西"
+      },
+      "lat": 22.368123,
+      "lng": 114.109948,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "KSR",
+      "stationId": "115",
+      "name": {
+        "en": "Kam Sheung Road",
+        "tc": "錦上路",
+        "sc": "錦上路"
+      },
+      "lat": 22.434897,
+      "lng": 114.063357,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "YUL",
+      "stationId": "116",
+      "name": {
+        "en": "Yuen Long",
+        "tc": "元朗",
+        "sc": "元朗"
+      },
+      "lat": 22.446067,
+      "lng": 114.035095,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "LOP",
+      "stationId": "117",
+      "name": {
+        "en": "Long Ping",
+        "tc": "朗屏",
+        "sc": "朗屏"
+      },
+      "lat": 22.447611,
+      "lng": 114.025219,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "TIS",
+      "stationId": "118",
+      "name": {
+        "en": "Tin Shui Wai",
+        "tc": "天水圍",
+        "sc": "天水圍"
+      },
+      "lat": 22.44836,
+      "lng": 114.004908,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "SIH",
+      "stationId": "119",
+      "name": {
+        "en": "Siu Hong",
+        "tc": "兆康",
+        "sc": "兆康"
+      },
+      "lat": 22.411897,
+      "lng": 113.978648,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "TUM",
+      "stationId": "120",
+      "name": {
+        "en": "Tuen Mun",
+        "tc": "屯門",
+        "sc": "屯門"
+      },
+      "lat": 22.395086,
+      "lng": 113.9733,
+      "lines": [
+        "TML"
+      ]
+    },
+    {
+      "code": "TUC",
+      "stationId": "43",
+      "name": {
+        "en": "Tung Chung",
+        "tc": "東涌",
+        "sc": "東涌"
+      },
+      "lat": 22.289201,
+      "lng": 113.941297,
+      "lines": [
+        "TCL"
+      ]
+    },
+    {
+      "code": "LAK",
+      "stationId": "21",
+      "name": {
+        "en": "Lai King",
+        "tc": "茘景",
+        "sc": "茘景"
+      },
+      "lat": 22.348316,
+      "lng": 114.12621,
+      "lines": [
+        "TCL",
+        "TWL"
+      ]
+    },
+    {
+      "code": "OLY",
+      "stationId": "41",
+      "name": {
+        "en": "Olympic",
+        "tc": "奧運",
+        "sc": "奧運"
+      },
+      "lat": 22.317905,
+      "lng": 114.160462,
+      "lines": [
+        "TCL"
+      ]
+    },
+    {
+      "code": "POA",
+      "stationId": "52",
+      "name": {
+        "en": "Po Lam",
+        "tc": "寶琳",
+        "sc": "寶琳"
+      },
+      "lat": 22.322375,
+      "lng": 114.257935,
+      "lines": [
+        "TKL"
+      ]
+    },
+    {
+      "code": "HAH",
+      "stationId": "51",
+      "name": {
+        "en": "Hang Hau",
+        "tc": "坑口",
+        "sc": "坑口"
+      },
+      "lat": 22.315604,
+      "lng": 114.264296,
+      "lines": [
+        "TKL"
+      ]
+    },
+    {
+      "code": "TKO",
+      "stationId": "50",
+      "name": {
+        "en": "Tseung Kwan O",
+        "tc": "將軍澳",
+        "sc": "將軍澳"
+      },
+      "lat": 22.30741,
+      "lng": 114.259944,
+      "lines": [
+        "TKL"
+      ]
+    },
+    {
+      "code": "LHP",
+      "stationId": "57",
+      "name": {
+        "en": "LOHAS Park",
+        "tc": "康城",
+        "sc": "康城"
+      },
+      "lat": 22.29584,
+      "lng": 114.26909,
+      "lines": [
+        "TKL"
+      ]
+    },
+    {
+      "code": "TSW",
+      "stationId": "25",
+      "name": {
+        "en": "Tsuen Wan",
+        "tc": "荃灣",
+        "sc": "荃灣"
+      },
+      "lat": 22.373608,
+      "lng": 114.117541,
+      "lines": [
+        "TWL"
+      ]
+    },
+    {
+      "code": "TWH",
+      "stationId": "24",
+      "name": {
+        "en": "Tai Wo Hau",
+        "tc": "大窩口",
+        "sc": "大窩口"
+      },
+      "lat": 22.370732,
+      "lng": 114.124876,
+      "lines": [
+        "TWL"
+      ]
+    },
+    {
+      "code": "KWH",
+      "stationId": "23",
+      "name": {
+        "en": "Kwai Hing",
+        "tc": "葵興",
+        "sc": "葵興"
+      },
+      "lat": 22.363072,
+      "lng": 114.131208,
+      "lines": [
+        "TWL"
+      ]
+    },
+    {
+      "code": "KWF",
+      "stationId": "22",
+      "name": {
+        "en": "Kwai Fong",
+        "tc": "葵芳",
+        "sc": "葵芳"
+      },
+      "lat": 22.356858,
+      "lng": 114.127794,
+      "lines": [
+        "TWL"
+      ]
+    },
+    {
+      "code": "LCK",
+      "stationId": "19",
+      "name": {
+        "en": "Lai Chi Kok",
+        "tc": "茘枝角",
+        "sc": "茘枝角"
+      },
+      "lat": 22.336831,
+      "lng": 114.148476,
+      "lines": [
+        "TWL"
+      ]
+    },
+    {
+      "code": "CSW",
+      "stationId": "18",
+      "name": {
+        "en": "Cheung Sha Wan",
+        "tc": "長沙灣",
+        "sc": "長沙灣"
+      },
+      "lat": 22.335331,
+      "lng": 114.1565,
+      "lines": [
+        "TWL"
+      ]
+    },
+    {
+      "code": "SSP",
+      "stationId": "17",
+      "name": {
+        "en": "Sham Shui Po",
+        "tc": "深水埗",
+        "sc": "深水埗"
+      },
+      "lat": 22.330738,
+      "lng": 114.162309,
+      "lines": [
+        "TWL"
+      ]
+    },
+    {
+      "code": "JOR",
+      "stationId": "4",
+      "name": {
+        "en": "Jordan",
+        "tc": "佐敦",
+        "sc": "佐敦"
+      },
+      "lat": 22.304718,
+      "lng": 114.171663,
+      "lines": [
+        "TWL"
+      ]
+    },
+    {
+      "code": "TST",
+      "stationId": "3",
+      "name": {
+        "en": "Tsim Sha Tsui",
+        "tc": "尖沙咀",
+        "sc": "尖沙咀"
+      },
+      "lat": 22.297595,
+      "lng": 114.172292,
+      "lines": [
+        "TWL"
+      ]
+    },
+    {
+      "code": "OCP",
+      "stationId": "86",
+      "name": {
+        "en": "Ocean Park",
+        "tc": "海洋公園",
+        "sc": "海洋公園"
+      },
+      "lat": 22.248582,
+      "lng": 114.174386,
+      "lines": [
+        "SIL"
+      ]
+    },
+    {
+      "code": "WCH",
+      "stationId": "87",
+      "name": {
+        "en": "Wong Chuk Hang",
+        "tc": "黃竹坑",
+        "sc": "黃竹坑"
+      },
+      "lat": 22.24799,
+      "lng": 114.167752,
+      "lines": [
+        "SIL"
+      ]
+    },
+    {
+      "code": "LET",
+      "stationId": "88",
+      "name": {
+        "en": "Lei Tung",
+        "tc": "利東",
+        "sc": "利東"
+      },
+      "lat": 22.242503,
+      "lng": 114.155722,
+      "lines": [
+        "SIL"
+      ]
+    },
+    {
+      "code": "SOH",
+      "stationId": "89",
+      "name": {
+        "en": "South Horizons",
+        "tc": "海怡半島",
+        "sc": "海怡半島"
+      },
+      "lat": 22.242996,
+      "lng": 114.148745,
+      "lines": [
+        "SIL"
+      ]
+    }
+  ],
+  "sequences": [
+    {
+      "line": "AEL",
+      "direction": "DT",
+      "stations": [
+        "AWE",
+        "AIR",
+        "TSY",
+        "KOW",
+        "HOK"
+      ]
+    },
+    {
+      "line": "AEL",
+      "direction": "UT",
+      "stations": [
+        "HOK",
+        "KOW",
+        "TSY",
+        "AIR",
+        "AWE"
+      ]
+    },
+    {
+      "line": "DRL",
+      "direction": "DT",
+      "stations": [
+        "SUN",
+        "DIS"
+      ]
+    },
+    {
+      "line": "DRL",
+      "direction": "UT",
+      "stations": [
+        "DIS",
+        "SUN"
+      ]
+    },
+    {
+      "line": "EAL",
+      "direction": "DT",
+      "stations": [
+        "ADM",
+        "LMC",
+        "LOW",
+        "EXC",
+        "SHS",
+        "SHS",
+        "FAN",
+        "FAN",
+        "HUH",
+        "MKK",
+        "TWO",
+        "TWO",
+        "KOT",
+        "TAP",
+        "TAP",
+        "TAW",
+        "UNI",
+        "UNI",
+        "FOT",
+        "FOT",
+        "SHT",
+        "FOT",
+        "SHT",
+        "SHT",
+        "TAW",
+        "TAW",
+        "UNI",
+        "KOT",
+        "KOT",
+        "TAP",
+        "MKK",
+        "MKK",
+        "TWO",
+        "FAN",
+        "HUH",
+        "HUH",
+        "EXC",
+        "EXC",
+        "SHS",
+        "ADM",
+        "ADM",
+        "LMC"
+      ]
+    },
+    {
+      "line": "EAL",
+      "direction": "UT",
+      "stations": [
+        "ADM",
+        "EXC",
+        "HUH",
+        "MKK",
+        "KOT",
+        "TAW",
+        "SHT",
+        "FOT",
+        "UNI",
+        "TAP",
+        "TWO",
+        "FAN",
+        "SHS",
+        "LOW"
+      ]
+    },
+    {
+      "line": "ISL",
+      "direction": "DT",
+      "stations": [
+        "CHW",
+        "HFC",
+        "SKW",
+        "SWH",
+        "TAK",
+        "QUB",
+        "NOP",
+        "FOH",
+        "TIH",
+        "CAB",
+        "WAC",
+        "ADM",
+        "CEN",
+        "SHW",
+        "SYP",
+        "HKU",
+        "KET"
+      ]
+    },
+    {
+      "line": "ISL",
+      "direction": "UT",
+      "stations": [
+        "KET",
+        "HKU",
+        "SYP",
+        "SHW",
+        "CEN",
+        "ADM",
+        "WAC",
+        "CAB",
+        "TIH",
+        "FOH",
+        "NOP",
+        "QUB",
+        "TAK",
+        "SWH",
+        "SKW",
+        "HFC",
+        "CHW"
+      ]
+    },
+    {
+      "line": "KTL",
+      "direction": "DT",
+      "stations": [
+        "TIK",
+        "YAT",
+        "LAT",
+        "KWT",
+        "NTK",
+        "KOB",
+        "CHH",
+        "DIH",
+        "WTS",
+        "LOF",
+        "KOT",
+        "SKM",
+        "PRE",
+        "MOK",
+        "YMT",
+        "HOM",
+        "WHA"
+      ]
+    },
+    {
+      "line": "KTL",
+      "direction": "UT",
+      "stations": [
+        "WHA",
+        "HOM",
+        "YMT",
+        "MOK",
+        "PRE",
+        "SKM",
+        "KOT",
+        "LOF",
+        "WTS",
+        "DIH",
+        "CHH",
+        "KOB",
+        "NTK",
+        "KWT",
+        "LAT",
+        "YAT",
+        "TIK"
+      ]
+    },
+    {
+      "line": "TML",
+      "direction": "UT",
+      "stations": [
+        "WKS",
+        "MOS",
+        "HEO",
+        "TSH",
+        "SHM",
+        "CIO",
+        "STW",
+        "CKT",
+        "TAW",
+        "HIK",
+        "DIH",
+        "KAT",
+        "SUW",
+        "TKW",
+        "HOM",
+        "HUH",
+        "ETS",
+        "AUS",
+        "NAC",
+        "MEF",
+        "TWW",
+        "KSR",
+        "YUL",
+        "LOP",
+        "TIS",
+        "SIH",
+        "TUM"
+      ]
+    },
+    {
+      "line": "TML",
+      "direction": "DT",
+      "stations": [
+        "TUM",
+        "SIH",
+        "TIS",
+        "LOP",
+        "YUL",
+        "KSR",
+        "TWW",
+        "MEF",
+        "NAC",
+        "AUS",
+        "ETS",
+        "HUH",
+        "HOM",
+        "TKW",
+        "SUW",
+        "KAT",
+        "DIH",
+        "HIK",
+        "TAW",
+        "CKT",
+        "STW",
+        "CIO",
+        "SHM",
+        "TSH",
+        "HEO",
+        "MOS",
+        "WKS"
+      ]
+    },
+    {
+      "line": "TCL",
+      "direction": "DT",
+      "stations": [
+        "TUC",
+        "SUN",
+        "TSY",
+        "LAK",
+        "NAC",
+        "OLY",
+        "KOW",
+        "HOK"
+      ]
+    },
+    {
+      "line": "TCL",
+      "direction": "UT",
+      "stations": [
+        "HOK",
+        "KOW",
+        "OLY",
+        "NAC",
+        "LAK",
+        "TSY",
+        "SUN",
+        "TUC"
+      ]
+    },
+    {
+      "line": "TKL",
+      "direction": "DT",
+      "stations": [
+        "LHP",
+        "POA",
+        "TIK",
+        "HAH",
+        "TKO",
+        "TKO",
+        "LHP",
+        "TIK",
+        "TKO",
+        "TIK",
+        "YAT",
+        "QUB",
+        "NOP"
+      ]
+    },
+    {
+      "line": "TKL",
+      "direction": "UT",
+      "stations": [
+        "NOP",
+        "QUB",
+        "YAT",
+        "TIK",
+        "TKO",
+        "HAH",
+        "POA"
+      ]
+    },
+    {
+      "line": "TWL",
+      "direction": "DT",
+      "stations": [
+        "TSW",
+        "TWH",
+        "KWH",
+        "KWF",
+        "LAK",
+        "MEF",
+        "LCK",
+        "CSW",
+        "SSP",
+        "PRE",
+        "MOK",
+        "YMT",
+        "JOR",
+        "TST",
+        "ADM",
+        "CEN"
+      ]
+    },
+    {
+      "line": "TWL",
+      "direction": "UT",
+      "stations": [
+        "CEN",
+        "ADM",
+        "TST",
+        "JOR",
+        "YMT",
+        "MOK",
+        "PRE",
+        "SSP",
+        "CSW",
+        "LCK",
+        "MEF",
+        "LAK",
+        "KWF",
+        "KWH",
+        "TWH",
+        "TSW"
+      ]
+    },
+    {
+      "line": "SIL",
+      "direction": "UT",
+      "stations": [
+        "ADM",
+        "OCP",
+        "WCH",
+        "LET",
+        "SOH"
+      ]
+    },
+    {
+      "line": "SIL",
+      "direction": "DT",
+      "stations": [
+        "SOH",
+        "LET",
+        "WCH",
+        "OCP",
+        "ADM"
+      ]
+    }
+  ],
+  "rideEdges": [
+    {
+      "from": "AWE",
+      "to": "AIR",
+      "line": "AEL",
+      "direction": "DT"
+    },
+    {
+      "from": "AIR",
+      "to": "TSY",
+      "line": "AEL",
+      "direction": "DT"
+    },
+    {
+      "from": "TSY",
+      "to": "KOW",
+      "line": "AEL",
+      "direction": "DT"
+    },
+    {
+      "from": "KOW",
+      "to": "HOK",
+      "line": "AEL",
+      "direction": "DT"
+    },
+    {
+      "from": "HOK",
+      "to": "KOW",
+      "line": "AEL",
+      "direction": "UT"
+    },
+    {
+      "from": "KOW",
+      "to": "TSY",
+      "line": "AEL",
+      "direction": "UT"
+    },
+    {
+      "from": "TSY",
+      "to": "AIR",
+      "line": "AEL",
+      "direction": "UT"
+    },
+    {
+      "from": "AIR",
+      "to": "AWE",
+      "line": "AEL",
+      "direction": "UT"
+    },
+    {
+      "from": "SUN",
+      "to": "DIS",
+      "line": "DRL",
+      "direction": "DT"
+    },
+    {
+      "from": "DIS",
+      "to": "SUN",
+      "line": "DRL",
+      "direction": "UT"
+    },
+    {
+      "from": "ADM",
+      "to": "LMC",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "LMC",
+      "to": "LOW",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "LOW",
+      "to": "EXC",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "EXC",
+      "to": "SHS",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "SHS",
+      "to": "SHS",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "SHS",
+      "to": "FAN",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "FAN",
+      "to": "FAN",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "FAN",
+      "to": "HUH",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "HUH",
+      "to": "MKK",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "MKK",
+      "to": "TWO",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "TWO",
+      "to": "TWO",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "TWO",
+      "to": "KOT",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "KOT",
+      "to": "TAP",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "TAP",
+      "to": "TAP",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "TAP",
+      "to": "TAW",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "TAW",
+      "to": "UNI",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "UNI",
+      "to": "UNI",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "UNI",
+      "to": "FOT",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "FOT",
+      "to": "FOT",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "FOT",
+      "to": "SHT",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "SHT",
+      "to": "FOT",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "FOT",
+      "to": "SHT",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "SHT",
+      "to": "SHT",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "SHT",
+      "to": "TAW",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "TAW",
+      "to": "TAW",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "TAW",
+      "to": "UNI",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "UNI",
+      "to": "KOT",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "KOT",
+      "to": "KOT",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "KOT",
+      "to": "TAP",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "TAP",
+      "to": "MKK",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "MKK",
+      "to": "MKK",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "MKK",
+      "to": "TWO",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "TWO",
+      "to": "FAN",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "FAN",
+      "to": "HUH",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "HUH",
+      "to": "HUH",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "HUH",
+      "to": "EXC",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "EXC",
+      "to": "EXC",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "EXC",
+      "to": "SHS",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "SHS",
+      "to": "ADM",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "ADM",
+      "to": "ADM",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "ADM",
+      "to": "LMC",
+      "line": "EAL",
+      "direction": "DT"
+    },
+    {
+      "from": "ADM",
+      "to": "EXC",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "EXC",
+      "to": "HUH",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "HUH",
+      "to": "MKK",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "MKK",
+      "to": "KOT",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "KOT",
+      "to": "TAW",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "TAW",
+      "to": "SHT",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "SHT",
+      "to": "FOT",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "FOT",
+      "to": "UNI",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "UNI",
+      "to": "TAP",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "TAP",
+      "to": "TWO",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "TWO",
+      "to": "FAN",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "FAN",
+      "to": "SHS",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "SHS",
+      "to": "LOW",
+      "line": "EAL",
+      "direction": "UT"
+    },
+    {
+      "from": "CHW",
+      "to": "HFC",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "HFC",
+      "to": "SKW",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "SKW",
+      "to": "SWH",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "SWH",
+      "to": "TAK",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "TAK",
+      "to": "QUB",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "QUB",
+      "to": "NOP",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "NOP",
+      "to": "FOH",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "FOH",
+      "to": "TIH",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "TIH",
+      "to": "CAB",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "CAB",
+      "to": "WAC",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "WAC",
+      "to": "ADM",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "ADM",
+      "to": "CEN",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "CEN",
+      "to": "SHW",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "SHW",
+      "to": "SYP",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "SYP",
+      "to": "HKU",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "HKU",
+      "to": "KET",
+      "line": "ISL",
+      "direction": "DT"
+    },
+    {
+      "from": "KET",
+      "to": "HKU",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "HKU",
+      "to": "SYP",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "SYP",
+      "to": "SHW",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "SHW",
+      "to": "CEN",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "CEN",
+      "to": "ADM",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "ADM",
+      "to": "WAC",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "WAC",
+      "to": "CAB",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "CAB",
+      "to": "TIH",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "TIH",
+      "to": "FOH",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "FOH",
+      "to": "NOP",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "NOP",
+      "to": "QUB",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "QUB",
+      "to": "TAK",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "TAK",
+      "to": "SWH",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "SWH",
+      "to": "SKW",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "SKW",
+      "to": "HFC",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "HFC",
+      "to": "CHW",
+      "line": "ISL",
+      "direction": "UT"
+    },
+    {
+      "from": "TIK",
+      "to": "YAT",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "YAT",
+      "to": "LAT",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "LAT",
+      "to": "KWT",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "KWT",
+      "to": "NTK",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "NTK",
+      "to": "KOB",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "KOB",
+      "to": "CHH",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "CHH",
+      "to": "DIH",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "DIH",
+      "to": "WTS",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "WTS",
+      "to": "LOF",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "LOF",
+      "to": "KOT",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "KOT",
+      "to": "SKM",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "SKM",
+      "to": "PRE",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "PRE",
+      "to": "MOK",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "MOK",
+      "to": "YMT",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "YMT",
+      "to": "HOM",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "HOM",
+      "to": "WHA",
+      "line": "KTL",
+      "direction": "DT"
+    },
+    {
+      "from": "WHA",
+      "to": "HOM",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "HOM",
+      "to": "YMT",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "YMT",
+      "to": "MOK",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "MOK",
+      "to": "PRE",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "PRE",
+      "to": "SKM",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "SKM",
+      "to": "KOT",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "KOT",
+      "to": "LOF",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "LOF",
+      "to": "WTS",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "WTS",
+      "to": "DIH",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "DIH",
+      "to": "CHH",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "CHH",
+      "to": "KOB",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "KOB",
+      "to": "NTK",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "NTK",
+      "to": "KWT",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "KWT",
+      "to": "LAT",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "LAT",
+      "to": "YAT",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "YAT",
+      "to": "TIK",
+      "line": "KTL",
+      "direction": "UT"
+    },
+    {
+      "from": "WKS",
+      "to": "MOS",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "MOS",
+      "to": "HEO",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "HEO",
+      "to": "TSH",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "TSH",
+      "to": "SHM",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "SHM",
+      "to": "CIO",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "CIO",
+      "to": "STW",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "STW",
+      "to": "CKT",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "CKT",
+      "to": "TAW",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "TAW",
+      "to": "HIK",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "HIK",
+      "to": "DIH",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "DIH",
+      "to": "KAT",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "KAT",
+      "to": "SUW",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "SUW",
+      "to": "TKW",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "TKW",
+      "to": "HOM",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "HOM",
+      "to": "HUH",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "HUH",
+      "to": "ETS",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "ETS",
+      "to": "AUS",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "AUS",
+      "to": "NAC",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "NAC",
+      "to": "MEF",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "MEF",
+      "to": "TWW",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "TWW",
+      "to": "KSR",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "KSR",
+      "to": "YUL",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "YUL",
+      "to": "LOP",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "LOP",
+      "to": "TIS",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "TIS",
+      "to": "SIH",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "SIH",
+      "to": "TUM",
+      "line": "TML",
+      "direction": "UT"
+    },
+    {
+      "from": "TUM",
+      "to": "SIH",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "SIH",
+      "to": "TIS",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "TIS",
+      "to": "LOP",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "LOP",
+      "to": "YUL",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "YUL",
+      "to": "KSR",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "KSR",
+      "to": "TWW",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "TWW",
+      "to": "MEF",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "MEF",
+      "to": "NAC",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "NAC",
+      "to": "AUS",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "AUS",
+      "to": "ETS",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "ETS",
+      "to": "HUH",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "HUH",
+      "to": "HOM",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "HOM",
+      "to": "TKW",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "TKW",
+      "to": "SUW",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "SUW",
+      "to": "KAT",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "KAT",
+      "to": "DIH",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "DIH",
+      "to": "HIK",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "HIK",
+      "to": "TAW",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "TAW",
+      "to": "CKT",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "CKT",
+      "to": "STW",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "STW",
+      "to": "CIO",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "CIO",
+      "to": "SHM",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "SHM",
+      "to": "TSH",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "TSH",
+      "to": "HEO",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "HEO",
+      "to": "MOS",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "MOS",
+      "to": "WKS",
+      "line": "TML",
+      "direction": "DT"
+    },
+    {
+      "from": "TUC",
+      "to": "SUN",
+      "line": "TCL",
+      "direction": "DT"
+    },
+    {
+      "from": "SUN",
+      "to": "TSY",
+      "line": "TCL",
+      "direction": "DT"
+    },
+    {
+      "from": "TSY",
+      "to": "LAK",
+      "line": "TCL",
+      "direction": "DT"
+    },
+    {
+      "from": "LAK",
+      "to": "NAC",
+      "line": "TCL",
+      "direction": "DT"
+    },
+    {
+      "from": "NAC",
+      "to": "OLY",
+      "line": "TCL",
+      "direction": "DT"
+    },
+    {
+      "from": "OLY",
+      "to": "KOW",
+      "line": "TCL",
+      "direction": "DT"
+    },
+    {
+      "from": "KOW",
+      "to": "HOK",
+      "line": "TCL",
+      "direction": "DT"
+    },
+    {
+      "from": "HOK",
+      "to": "KOW",
+      "line": "TCL",
+      "direction": "UT"
+    },
+    {
+      "from": "KOW",
+      "to": "OLY",
+      "line": "TCL",
+      "direction": "UT"
+    },
+    {
+      "from": "OLY",
+      "to": "NAC",
+      "line": "TCL",
+      "direction": "UT"
+    },
+    {
+      "from": "NAC",
+      "to": "LAK",
+      "line": "TCL",
+      "direction": "UT"
+    },
+    {
+      "from": "LAK",
+      "to": "TSY",
+      "line": "TCL",
+      "direction": "UT"
+    },
+    {
+      "from": "TSY",
+      "to": "SUN",
+      "line": "TCL",
+      "direction": "UT"
+    },
+    {
+      "from": "SUN",
+      "to": "TUC",
+      "line": "TCL",
+      "direction": "UT"
+    },
+    {
+      "from": "LHP",
+      "to": "POA",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "POA",
+      "to": "TIK",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "TIK",
+      "to": "HAH",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "HAH",
+      "to": "TKO",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "TKO",
+      "to": "TKO",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "TKO",
+      "to": "LHP",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "LHP",
+      "to": "TIK",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "TIK",
+      "to": "TKO",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "TKO",
+      "to": "TIK",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "TIK",
+      "to": "YAT",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "YAT",
+      "to": "QUB",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "QUB",
+      "to": "NOP",
+      "line": "TKL",
+      "direction": "DT"
+    },
+    {
+      "from": "NOP",
+      "to": "QUB",
+      "line": "TKL",
+      "direction": "UT"
+    },
+    {
+      "from": "QUB",
+      "to": "YAT",
+      "line": "TKL",
+      "direction": "UT"
+    },
+    {
+      "from": "YAT",
+      "to": "TIK",
+      "line": "TKL",
+      "direction": "UT"
+    },
+    {
+      "from": "TIK",
+      "to": "TKO",
+      "line": "TKL",
+      "direction": "UT"
+    },
+    {
+      "from": "TKO",
+      "to": "HAH",
+      "line": "TKL",
+      "direction": "UT"
+    },
+    {
+      "from": "HAH",
+      "to": "POA",
+      "line": "TKL",
+      "direction": "UT"
+    },
+    {
+      "from": "TSW",
+      "to": "TWH",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "TWH",
+      "to": "KWH",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "KWH",
+      "to": "KWF",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "KWF",
+      "to": "LAK",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "LAK",
+      "to": "MEF",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "MEF",
+      "to": "LCK",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "LCK",
+      "to": "CSW",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "CSW",
+      "to": "SSP",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "SSP",
+      "to": "PRE",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "PRE",
+      "to": "MOK",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "MOK",
+      "to": "YMT",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "YMT",
+      "to": "JOR",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "JOR",
+      "to": "TST",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "TST",
+      "to": "ADM",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "ADM",
+      "to": "CEN",
+      "line": "TWL",
+      "direction": "DT"
+    },
+    {
+      "from": "CEN",
+      "to": "ADM",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "ADM",
+      "to": "TST",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "TST",
+      "to": "JOR",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "JOR",
+      "to": "YMT",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "YMT",
+      "to": "MOK",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "MOK",
+      "to": "PRE",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "PRE",
+      "to": "SSP",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "SSP",
+      "to": "CSW",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "CSW",
+      "to": "LCK",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "LCK",
+      "to": "MEF",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "MEF",
+      "to": "LAK",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "LAK",
+      "to": "KWF",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "KWF",
+      "to": "KWH",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "KWH",
+      "to": "TWH",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "TWH",
+      "to": "TSW",
+      "line": "TWL",
+      "direction": "UT"
+    },
+    {
+      "from": "ADM",
+      "to": "OCP",
+      "line": "SIL",
+      "direction": "UT"
+    },
+    {
+      "from": "OCP",
+      "to": "WCH",
+      "line": "SIL",
+      "direction": "UT"
+    },
+    {
+      "from": "WCH",
+      "to": "LET",
+      "line": "SIL",
+      "direction": "UT"
+    },
+    {
+      "from": "LET",
+      "to": "SOH",
+      "line": "SIL",
+      "direction": "UT"
+    },
+    {
+      "from": "SOH",
+      "to": "LET",
+      "line": "SIL",
+      "direction": "DT"
+    },
+    {
+      "from": "LET",
+      "to": "WCH",
+      "line": "SIL",
+      "direction": "DT"
+    },
+    {
+      "from": "WCH",
+      "to": "OCP",
+      "line": "SIL",
+      "direction": "DT"
+    },
+    {
+      "from": "OCP",
+      "to": "ADM",
+      "line": "SIL",
+      "direction": "DT"
+    }
+  ],
+  "interchanges": [
+    {
+      "station": "TSY",
+      "lines": [
+        "AEL",
+        "TCL"
+      ]
+    },
+    {
+      "station": "KOW",
+      "lines": [
+        "AEL",
+        "TCL"
+      ]
+    },
+    {
+      "station": "HOK",
+      "lines": [
+        "AEL",
+        "TCL"
+      ]
+    },
+    {
+      "station": "SUN",
+      "lines": [
+        "DRL",
+        "TCL"
+      ]
+    },
+    {
+      "station": "TAW",
+      "lines": [
+        "EAL",
+        "TML"
+      ]
+    },
+    {
+      "station": "KOT",
+      "lines": [
+        "EAL",
+        "KTL"
+      ]
+    },
+    {
+      "station": "HUH",
+      "lines": [
+        "EAL",
+        "TML"
+      ]
+    },
+    {
+      "station": "ADM",
+      "lines": [
+        "EAL",
+        "ISL",
+        "TWL",
+        "SIL"
+      ]
+    },
+    {
+      "station": "QUB",
+      "lines": [
+        "ISL",
+        "TKL"
+      ]
+    },
+    {
+      "station": "NOP",
+      "lines": [
+        "ISL",
+        "TKL"
+      ]
+    },
+    {
+      "station": "CEN",
+      "lines": [
+        "ISL",
+        "TWL"
+      ]
+    },
+    {
+      "station": "TIK",
+      "lines": [
+        "KTL",
+        "TKL"
+      ]
+    },
+    {
+      "station": "YAT",
+      "lines": [
+        "KTL",
+        "TKL"
+      ]
+    },
+    {
+      "station": "DIH",
+      "lines": [
+        "KTL",
+        "TML"
+      ]
+    },
+    {
+      "station": "PRE",
+      "lines": [
+        "KTL",
+        "TWL"
+      ]
+    },
+    {
+      "station": "MOK",
+      "lines": [
+        "KTL",
+        "TWL"
+      ]
+    },
+    {
+      "station": "YMT",
+      "lines": [
+        "KTL",
+        "TWL"
+      ]
+    },
+    {
+      "station": "HOM",
+      "lines": [
+        "KTL",
+        "TML"
+      ]
+    },
+    {
+      "station": "NAC",
+      "lines": [
+        "TML",
+        "TCL"
+      ]
+    },
+    {
+      "station": "MEF",
+      "lines": [
+        "TML",
+        "TWL"
+      ]
+    },
+    {
+      "station": "LAK",
+      "lines": [
+        "TCL",
+        "TWL"
+      ]
+    }
+  ]
+}

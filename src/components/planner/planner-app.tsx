@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowClockwise, ArrowsLeftRight, Crosshair, PersonSimpleWalk, Warning } from "@phosphor-icons/react";
 
 import type { GeoPoint, NearbyStop, Operator, PlanApiResponse, PlannedJourney, RealtimeDeparture } from "@/lib/types";
@@ -26,11 +26,15 @@ import {
   mergeAbortSignals,
 } from "@/lib/planner/refresh";
 
+import { DestinationField } from "./destination-field";
 import { EtaRow, etaWarningFromTags } from "./eta-row";
 import { GpsStatus } from "./gps-status";
 import { NavigateLink } from "./navigate-link";
+import { planNotice, walkBeatsTransit } from "./notice";
 import { OperatorBadge } from "./operator-badge";
+import { usePlaceMemory } from "./use-place-memory";
 import { OPERATOR_LABEL } from "./operators";
+import { mtrStationLabel } from "./mtr-names";
 import { placeName } from "./place";
 import { readMapPoint } from "./points";
 import { departureWarning, journeyMap, journeyTimeline, stopPinId } from "./selection";
@@ -68,6 +72,14 @@ function freshness(refreshing: boolean, updated: string | null): string {
     return `每 30 秒更新。已更新 ${updated}。`;
   }
   return "每 30 秒更新。";
+}
+
+function shownHeadsign(operator: Operator, text: Parameters<typeof placeName>[0]): string {
+  const name = placeName(text);
+  if (operator !== "MTR") {
+    return name;
+  }
+  return mtrStationLabel(name);
 }
 
 function soonestDeparture(stop: NearbyStop): RealtimeDeparture | null {
@@ -159,10 +171,14 @@ export function PlannerApp() {
   const [gpsFailure, setGpsFailure] = useState<LiveFailure | null>(null);
   const [locating, setLocating] = useState(false);
   const [gpsFollow, setGpsFollow] = useState(false);
+  const [originName, setOriginName] = useState("");
+  const [destinationName, setDestinationName] = useState("");
   const [hiddenOps, setHiddenOps] = useState<ReadonlySet<Operator>>(() => new Set());
+  const places = usePlaceMemory();
   const gpsFollowRef = useRef(false);
   const anchoredRef = useRef(false);
   const stopTrackingRef = useRef<(() => void) | null>(null);
+  const urlOriginRef = useRef(false);
   const pointKey =
     origin && destination
       ? `${origin.lat.toFixed(5)},${origin.lng.toFixed(5)},${destination.lat.toFixed(5)},${destination.lng.toFixed(5)}`
@@ -178,13 +194,16 @@ export function PlannerApp() {
     const params = new URLSearchParams(window.location.search);
     const fromUrl = readMapPoint(params, "originLat", "originLng");
     const toUrl = readMapPoint(params, "destLat", "destLng");
+    urlOriginRef.current = Boolean(fromUrl);
     queueMicrotask(() => {
       if (fromUrl) {
         setOrigin(fromUrl);
+        setOriginName("已選起點");
         setMode("destination");
       }
       if (toUrl) {
         setDestination(toUrl);
+        setDestinationName("已選位置");
       }
       setHydrated(true);
     });
@@ -414,18 +433,17 @@ export function PlannerApp() {
   const mapWalk = walkLabel && walkLabel.distanceMeters >= 30 ? walk : null;
   const farEnough =
     origin && picked ? walkApproach(origin, picked.location).distanceMeters >= 30 : false;
+  const ridePoints =
+    drawn?.pins.filter((pin) => pin.role === "board" || pin.role === "via" || pin.role === "alight") ?? [];
   const frameKey = [
     farEnough ? "walk" : "ends",
     origin ? `${origin.lat.toFixed(5)},${origin.lng.toFixed(5)}` : "",
     destination ? `${destination.lat.toFixed(5)},${destination.lng.toFixed(5)}` : "",
     picked ? `${picked.location.lat.toFixed(5)},${picked.location.lng.toFixed(5)}` : "",
-    drawn?.paths
-      .flatMap((path) => path.points)
-      .map((point) => `${point.lat.toFixed(5)},${point.lng.toFixed(5)}`)
-      .join(";") ?? "",
+    ridePoints.map((pin) => `${pin.location.lat.toFixed(5)},${pin.location.lng.toFixed(5)}`).join(";"),
   ].join("|");
   const frame = useMemo(() => {
-    const route = drawn?.paths.flatMap((path) => path.points) ?? [];
+    const route = ridePoints.map((pin) => pin.location);
     if (origin && picked && farEnough && route.length === 0) {
       return [origin, picked.location];
     }
@@ -439,29 +457,12 @@ export function PlannerApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [frameKey]);
 
-  function followGps(next: boolean) {
+  const followGps = useCallback((next: boolean) => {
     gpsFollowRef.current = next;
     setGpsFollow(next);
-  }
+  }, []);
 
-  function pick(point: GeoPoint) {
-    if (mode === "origin") {
-      followGps(false);
-      setOrigin(point);
-      setMode("destination");
-      setSelectedId(null);
-      setPickedStopId(null);
-      return;
-    }
-    setDestination(point);
-    setSelectedId(null);
-    setPickedStopId(null);
-  }
-
-  function locate() {
-    if (locating) {
-      return;
-    }
+  const locate = useCallback(() => {
     stopTrackingRef.current?.();
     setLocating(true);
     setGpsFailure(null);
@@ -484,6 +485,7 @@ export function PlannerApp() {
           return { lat: fix.lat, lng: fix.lng };
         });
         if (snap) {
+          setOriginName("");
           setMode("destination");
           setSelectedId(null);
           setPickedStopId(null);
@@ -494,14 +496,53 @@ export function PlannerApp() {
         setLocating(false);
       },
     });
+  }, [followGps]);
+
+  useEffect(() => {
+    if (!hydrated || urlOriginRef.current) {
+      return;
+    }
+    locate();
+  }, [hydrated, locate]);
+
+  function pick(point: GeoPoint) {
+    if (mode === "origin") {
+      followGps(false);
+      setOrigin(point);
+      setOriginName("地圖上的位置");
+      setMode("destination");
+      setSelectedId(null);
+      setPickedStopId(null);
+      return;
+    }
+    const place = { name: "地圖上的位置", lat: point.lat, lng: point.lng };
+    setDestination(point);
+    setDestinationName(place.name);
+    places.remember(place);
+    setSelectedId(null);
+    setPickedStopId(null);
+  }
+
+  function chooseDestination(place: { name: string; lat: number; lng: number }) {
+    setDestination({ lat: place.lat, lng: place.lng });
+    setDestinationName(place.name);
+    places.remember(place);
+    setMode("destination");
+    setSelectedId(null);
+    setPickedStopId(null);
   }
 
   function swapEnds() {
+    const following = gpsFollowRef.current;
     followGps(false);
     const nextOrigin = destination;
     const nextDestination = origin;
+    const nextOriginName = destination ? destinationName || "已選起點" : "";
+    const nextDestinationName = origin ? (following ? "目前位置" : originName || "已選起點") : "";
     setOrigin(nextOrigin);
     setDestination(nextDestination);
+    setOriginName(nextOriginName);
+    setDestinationName(nextDestinationName);
     if (!nextOrigin) {
       setMode("origin");
     } else if (!nextDestination) {
@@ -527,8 +568,13 @@ export function PlannerApp() {
 
   const alert = visibleError ?? (settled ? refreshNote : null) ?? stopsNote;
   const showingSample = visiblePlan?.sample === true || (stopsSample && !visiblePlan);
-  const originLabel = !origin || gpsFollow ? "目前位置" : "已選起點";
-  const destinationLabel = destination ? "已選目的地" : "點地圖選目的地";
+  const originLabel = !origin ? (locating ? "正在定位" : "設定起點") : gpsFollow ? "目前位置" : originName || "已選起點";
+  const destinationLabel = destinationName || (destination ? "已選目的地" : "目的地");
+  const rankingNote = visiblePlan ? planNotice(visiblePlan) : null;
+  const walkFaster =
+    visiblePlan && walkBeatsTransit(visiblePlan.walkOnlyMin, journeys[0]?.journey.totalJourneyMin ?? null)
+      ? `全程步行約 ${formatWalkMinutes(visiblePlan.walkOnlyMin)}，比下面的班次更快。`
+      : null;
   const operatorsHidden = hiddenOps.size === OPERATORS.length;
   const filteredEmpty = !operatorsHidden && allJourneys.length > 0 && journeys.length === 0;
 
@@ -555,7 +601,11 @@ export function PlannerApp() {
           <button
             type="button"
             className="locate-fab"
-            onClick={locate}
+            onClick={() => {
+              if (!locating) {
+                locate();
+              }
+            }}
             aria-label={locating ? "正在定位" : "使用目前位置"}
             aria-busy={locating}
           >
@@ -574,9 +624,9 @@ export function PlannerApp() {
             <div className="od-bar" role="group" aria-label="起點與終點">
               <button
                 type="button"
-                className={origin ? "od-end" : "od-end is-empty"}
+                className={origin || locating ? "od-end" : "od-end is-empty"}
                 aria-pressed={mode === "origin"}
-                aria-label={origin ? `起點：${originLabel}` : "起點：目前位置，點地圖或使用定位"}
+                aria-label={origin ? `起點：${originLabel}` : "起點：正在使用目前位置，亦可在地圖上點選"}
                 onClick={() => setMode("origin")}
               >
                 <span className="od-text">{originLabel}</span>
@@ -588,12 +638,21 @@ export function PlannerApp() {
                 type="button"
                 className={destination ? "od-end" : "od-end is-empty"}
                 aria-pressed={mode === "destination"}
-                aria-label={destination ? "終點：已選目的地" : "終點：點地圖選目的地"}
+                aria-label={destination ? `終點：${destinationLabel}` : "終點：搜尋目的地或在地圖上點選"}
                 onClick={() => setMode("destination")}
               >
                 <span className="od-text">{destinationLabel}</span>
               </button>
             </div>
+            <DestinationField
+              name={destinationName}
+              memory={places.memory}
+              onActivate={() => setMode("destination")}
+              onSelect={chooseDestination}
+              onToggle={places.toggle}
+            />
+            {walkFaster ? <p className="plan-note">{walkFaster}</p> : null}
+            {rankingNote ? <p className="plan-note">{rankingNote}</p> : null}
             {visiblePlan || showingSample || loading ? (
               <div className="status-row">
                 {visiblePlan ? (
@@ -644,12 +703,20 @@ export function PlannerApp() {
             ) : null}
             <div className="results" aria-busy={loading || refreshing}>
               {loading ? <p className="status">正在查看仍趕得及的班次。</p> : null}
-              {!loading && !origin ? <p className="status">請先設定起點，以查看附近車站。</p> : null}
+              {!loading && !origin ? (
+                <p className="status">
+                  {locating
+                    ? "正在取得目前位置，作為起點。"
+                    : gpsFailure
+                      ? "定位未成功。請在地圖上點選起點，或再按定位。"
+                      : "請在地圖上點選起點。"}
+                </p>
+              ) : null}
               {!loading && origin && !destination ? (
                 <p className="status">
                   {visibleStops.length > 0
-                    ? `附近有 ${visibleStops.length} 個車站。請設定目的地。`
-                    : "請設定目的地以規劃行程。"}
+                    ? `附近有 ${visibleStops.length} 個車站。輸入目的地，或在地圖上點選。`
+                    : "輸入目的地，或在地圖上點選。可選最近去過或常用地點。"}
                 </p>
               ) : null}
               {!loading && operatorsHidden ? <p className="status">請選擇最少一個營運商。</p> : null}
@@ -683,11 +750,15 @@ export function PlannerApp() {
                       const boardId = shape ? stopPinId(leg.operator, shape.boardStopId) : null;
                       return (
                         <div key={item.journey.id} className="route-card">
+                          <p className="journey-total">
+                            {item.journey.id === journeys[0]?.journey.id ? "最快 · " : ""}
+                            全程 {formatWalkMinutes(item.journey.totalJourneyMin)}
+                          </p>
                           <EtaRow
                             density="inline"
                             operator={leg.operator}
                             route={leg.route}
-                            destination={placeName(leg.destinationLabel) || placeName(shape?.alightName)}
+                            destination={shownHeadsign(leg.operator, leg.destinationLabel) || placeName(shape?.alightName)}
                             etaMin={leg.catchableEtaMin}
                             signal={visiblePlan?.sample || stopsSample ? "sample" : "live"}
                             warning={etaWarningFromTags(item.journey.tags)}
@@ -705,7 +776,7 @@ export function PlannerApp() {
                                 density="inline"
                                 operator={extra.operator}
                                 route={extra.route}
-                                destination={placeName(extra.destinationLabel) || placeName(extraShape?.alightName)}
+                                destination={shownHeadsign(extra.operator, extra.destinationLabel) || placeName(extraShape?.alightName)}
                                 stopName="轉車"
                                 etaMin={extra.catchableEtaMin}
                                 signal={visiblePlan?.sample || stopsSample ? "sample" : "live"}
@@ -755,7 +826,7 @@ export function PlannerApp() {
                               density="inline"
                               operator={line.row.operator}
                               route={line.row.route}
-                              destination={placeName(line.row.destination)}
+                              destination={shownHeadsign(line.row.operator, line.row.destination)}
                               etaMin={line.etas[0] ?? null}
                               etaText={etaText(line.etas)}
                               signal={line.etas.length === 0 ? null : stopsSample ? "sample" : "live"}

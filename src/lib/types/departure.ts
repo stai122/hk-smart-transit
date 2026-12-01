@@ -71,8 +71,10 @@ export interface NearbyApiResponse {
   origin: GeoPoint;
   radiusM: number;
   indexGeneratedAt: string | null;
-  /** True when the committed sample index is in use. */
+  /** True when the committed sample departures are in use. */
   sample?: boolean;
+  /** True when nearby ETAs were read from the live operator feeds. */
+  live?: boolean;
   stops: NearbyStop[];
   errors: OperatorError[];
 }

@@ -61,5 +61,10 @@ export function formatWalkMinutes(minutes: number): string {
   if (rounded < 1) {
     return "<1 分鐘";
   }
-  return `${rounded} 分鐘`;
+  if (rounded < 60) {
+    return `${rounded} 分鐘`;
+  }
+  const hours = Math.floor(rounded / 60);
+  const rest = rounded % 60;
+  return rest === 0 ? `${hours} 小時` : `${hours} 小時 ${rest} 分鐘`;
 }

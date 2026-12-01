@@ -1,5 +1,6 @@
+import { surfaceCatalog, type TransitCatalog } from "@/lib/data";
 import { planCatchableJourneys, type PlanDeps } from "@/services/routing";
-import type { GeoPoint, PlanApiResponse } from "@/lib/types";
+import type { GeoPoint, PlanApiResponse, PlannedJourney } from "@/lib/types";
 import { formatHongKongIso, HK_TIMEZONE } from "@/lib/types";
 
 import { INDEX_NOT_READY } from "./messages";
@@ -71,9 +72,51 @@ export function parsePlanQuery(
   };
 }
 
+export interface PlanQueryDeps extends Omit<PlanDeps, "limit" | "catalog"> {
+  catalog: PlanDeps["catalog"] | null;
+  /**
+   * Heavy-rail network used for a live plan when the local index is only
+   * the Central–Admiralty sample. Ignored for a synced index and for sample ETAs.
+   */
+  mtrNetwork?: TransitCatalog | null;
+  /** Live operator ETAs, or the committed sample departures. */
+  etaSource?: "live" | "sample";
+}
+
+function byArrival(left: PlannedJourney, right: PlannedJourney): number {
+  const time = left.journey.totalJourneyMin - right.journey.totalJourneyMin;
+  if (time !== 0) {
+    return time;
+  }
+  const walk = left.journey.walkToStopMin - right.journey.walkToStopMin;
+  if (walk !== 0) {
+    return walk;
+  }
+  return left.journey.id.localeCompare(right.journey.id);
+}
+
+function rankJourneys(journeys: readonly PlannedJourney[], limit: number): PlannedJourney[] {
+  const seen = new Set<string>();
+  const unique = journeys.filter((item) => {
+    if (seen.has(item.journey.id)) {
+      return false;
+    }
+    seen.add(item.journey.id);
+    return true;
+  });
+  return unique
+    .slice()
+    .sort(byArrival)
+    .slice(0, Math.max(1, limit))
+    .map((item, index) => ({
+      ...item,
+      journey: { ...item.journey, rank: index + 1 },
+    }));
+}
+
 export async function queryPlan(
   query: PlanQuery,
-  deps: Omit<PlanDeps, "limit" | "catalog"> & { catalog: PlanDeps["catalog"] | null },
+  deps: PlanQueryDeps,
 ): Promise<{ status: number; body: PlanApiResponse | { error: string } }> {
   const catalog = deps.catalog;
   if (!catalog) {
@@ -83,14 +126,32 @@ export async function queryPlan(
     };
   }
   const departAt = new Date(query.departAt);
-  const result = await planCatchableJourneys(
-    {
-      origin: query.origin,
-      destination: query.destination,
-      departAt: query.departAt,
-    },
-    { ...deps, catalog, limit: query.limit },
-  );
+  const etaSource = deps.etaSource ?? (catalog.index.source === "demo" ? "sample" : "live");
+  const useNetwork =
+    etaSource === "live" && catalog.index.source === "demo" && deps.mtrNetwork != null;
+  const request = {
+    origin: query.origin,
+    destination: query.destination,
+    departAt: query.departAt,
+  };
+  const surface = useNetwork ? surfaceCatalog(catalog) : catalog;
+  const primary = await planCatchableJourneys(request, {
+    ...deps,
+    catalog: surface,
+    limit: query.limit,
+  });
+  const network = useNetwork
+    ? await planCatchableJourneys(request, {
+        ...deps,
+        catalog: deps.mtrNetwork as TransitCatalog,
+        limit: query.limit,
+      })
+    : null;
+  const surfaceSearched =
+    primary.journeys.length > 0 ||
+    primary.omitted.miss > 0 ||
+    primary.omitted.noRealtime > 0 ||
+    primary.errors.length > 0;
   return {
     status: 200,
     body: {
@@ -100,11 +161,17 @@ export async function queryPlan(
       origin: query.origin,
       destination: query.destination,
       indexGeneratedAt: catalog.index.generatedAt,
-      sample: catalog.index.source === "demo",
-      walkOnlyMin: result.walkOnlyMin,
-      journeys: result.journeys,
-      omitted: result.omitted,
-      errors: result.errors,
+      sample: etaSource === "sample",
+      live: etaSource === "live",
+      surface:
+        catalog.index.source !== "demo" ? "full" : surfaceSearched ? "sample-corridor" : "none",
+      walkOnlyMin: primary.walkOnlyMin,
+      journeys: rankJourneys([...(network?.journeys ?? []), ...primary.journeys], query.limit),
+      omitted: {
+        miss: primary.omitted.miss + (network?.omitted.miss ?? 0),
+        noRealtime: primary.omitted.noRealtime + (network?.omitted.noRealtime ?? 0),
+      },
+      errors: [...primary.errors, ...(network?.errors ?? [])],
     },
   };
 }
