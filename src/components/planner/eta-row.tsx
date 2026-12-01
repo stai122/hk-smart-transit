@@ -22,6 +22,10 @@ interface EtaRowProps {
   signal?: "live" | "sample" | null;
   warning?: EtaWarning | null;
   pressed?: boolean;
+  /** `inline` sits in a stop group. `card` is a standalone row. */
+  density?: "card" | "inline";
+  /** Replaces the single-minute label when one route has several ETAs. */
+  etaText?: string | null;
   onSelect?: () => void;
 }
 
@@ -34,10 +38,12 @@ export function EtaRow({
   signal = null,
   warning = null,
   pressed = false,
+  density = "card",
+  etaText = null,
   onSelect,
 }: EtaRowProps) {
   const badge = operatorBadge(operator, route);
-  const minutes = etaMin === null ? null : formatWalkMinutes(etaMin);
+  const minutes = etaText ?? (etaMin === null ? null : formatWalkMinutes(etaMin));
   const signalLabel = signal === "live" ? "實時" : signal === "sample" ? "樣本" : null;
   const body = (
     <>
@@ -47,7 +53,7 @@ export function EtaRow({
       </span>
       <span className="eta-mid">
         <span className="eta-dest">往 {destination || "目的地"}</span>
-        {stopName ? <span className="eta-stop">{stopName}</span> : null}
+        {density === "card" && stopName ? <span className="eta-stop">{stopName}</span> : null}
       </span>
       <span className="eta-end">
         {minutes ? <span className="eta-min">{minutes}</span> : null}
@@ -62,14 +68,15 @@ export function EtaRow({
       </span>
     </>
   );
+  const className = density === "inline" ? "eta-row eta-inline" : "eta-row";
   if (onSelect) {
     return (
-      <button type="button" className="eta-row" aria-pressed={pressed} onClick={onSelect}>
+      <button type="button" className={className} aria-pressed={pressed} onClick={onSelect}>
         {body}
       </button>
     );
   }
-  return <div className="eta-row eta-row-static">{body}</div>;
+  return <div className={`${className} eta-row-static`}>{body}</div>;
 }
 
 export function etaWarningFromTags(tags: readonly string[]): EtaWarning | null {

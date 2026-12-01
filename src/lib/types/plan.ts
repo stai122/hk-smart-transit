@@ -4,6 +4,21 @@ import type { CatchableJourneyResult } from "./journey";
 import type { LocalizedText } from "./operators";
 import type { OperatorError } from "./departure";
 
+/**
+ * Where a stop sits on the indexed direction of one boarded leg.
+ * `earlier` is before the boarding stop. `later` is after the alighting stop.
+ */
+export type PlanStopRole = "earlier" | "board" | "via" | "alight" | "later";
+
+/** One stop the map can place and the passenger can open in Google Maps. */
+export interface PlanRouteStop {
+  stopId: string;
+  seq: number;
+  name: LocalizedText;
+  location: GeoPoint;
+  role: PlanStopRole;
+}
+
 /** Stop geometry for one boarded leg, so the map can draw the ride. */
 export interface PlanLegGeometry {
   boardStopId: string;
@@ -12,8 +27,13 @@ export interface PlanLegGeometry {
   alightName: LocalizedText;
   board: GeoPoint;
   alight: GeoPoint;
-  /** Stop coordinates from the boarding stop through the alighting stop. */
+  /**
+   * Placed stops along the indexed direction, in running order.
+   * Stops with no coordinates are omitted rather than given an invented point.
+   * The line through these points follows the stop sequence. It is not a road centreline.
+   */
   path: GeoPoint[];
+  stops: PlanRouteStop[];
 }
 
 /** A catchable journey plus the coordinates the map needs. */

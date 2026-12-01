@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/transit-apis/departures.test.ts src/lib/transit-apis/live-gate.test.ts src/lib/planner/refresh.test.ts src/components/planner/frame.test.ts src/components/planner/operators.test.ts src/components/planner/navigate-link.test.tsx src/lib/maps/navigate.test.ts src/lib/maps/locate.test.ts src/lib/api/queries.test.ts src/services/routing/plan.test.ts",
+    "test": "tsx --test src/lib/transit-apis/departures.test.ts src/lib/transit-apis/live-gate.test.ts src/lib/planner/refresh.test.ts src/components/planner/frame.test.ts src/components/planner/operators.test.ts src/components/planner/navigate-link.test.tsx src/components/planner/stop-timeline.test.tsx src/lib/maps/navigate.test.ts src/lib/maps/locate.test.ts src/lib/api/queries.test.ts src/services/routing/plan.test.ts",
     "sync": "tsx scripts/sync-transit-data.ts"
   },
   "dependencies": {

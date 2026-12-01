@@ -56,6 +56,8 @@ export type {
   PlanApiResponse,
   PlanLegGeometry,
   PlanOmitted,
+  PlanRouteStop,
+  PlanStopRole,
   PlannedJourney,
 } from "./plan";
 

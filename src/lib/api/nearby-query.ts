@@ -214,6 +214,7 @@ async function departuresFor(
         if (!known) {
           continue;
         }
+        const direction = known.directions.find((item) => item.routeSeq === entry.route_seq);
         rows.push(
           ...gmbDepartures({
             etas: entry.eta,
@@ -225,7 +226,11 @@ async function departuresFor(
             routeCode: known.routeCode,
             now: deps.now,
             observedAt: payload.generated_timestamp ?? deps.now.toISOString(),
-          }),
+          }).map((row) =>
+            row.destination.tc || !direction
+              ? row
+              : { ...row, destination: direction.destination },
+          ),
         );
       }
       return rows;
@@ -239,7 +244,11 @@ async function departuresFor(
           sta: candidate.stopId,
           lang: "EN",
         });
-        return mtrDepartures(payload, line, candidate.stopId).departures;
+        return mtrDepartures(payload, line, candidate.stopId).departures.map((row) => {
+          const code = row.mtr?.dest || row.destination.tc;
+          const station = catalog.mtrStations.get(code);
+          return station ? { ...row, destination: station.name } : row;
+        });
       }),
     );
     return batches.flat();

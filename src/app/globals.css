@@ -309,13 +309,74 @@ button,
   font-variant-numeric: tabular-nums;
 }
 
-.journeys {
+.journeys,
+.nearby-list {
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+}
+
+.stop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-card);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.stop-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.stop-card h2,
+.stop-card h3 {
+  margin: 0;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.walk-corner {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--color-muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.eta-inline {
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+
+.eta-inline[aria-pressed="true"] {
+  background: var(--color-muted);
+}
+
+.stop-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
 }
 
 .journey {
@@ -661,6 +722,11 @@ button.eta-row {
 
 .stop-timeline li {
   position: relative;
+  padding: 2px 0;
+}
+
+.stop-timeline .is-current .stop-node {
+  background: var(--color-muted);
 }
 
 .stop-rail {
@@ -722,7 +788,7 @@ button.eta-row {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 48px;
+  min-height: 44px;
   width: 100%;
   padding: 0 16px;
   border-radius: 8px;
@@ -733,6 +799,18 @@ button.eta-row {
   text-decoration: none;
   cursor: pointer;
   transition: background-color 180ms ease;
+}
+
+.navigate-compact {
+  width: auto;
+  align-self: flex-end;
+  min-width: 72px;
+  margin: 4px 0 6px;
+  padding: 0 14px;
+}
+
+.stop-line .navigate-compact {
+  margin: 0;
 }
 
 .navigate:hover,
@@ -766,7 +844,8 @@ button.eta-row {
   position: absolute;
   z-index: 500;
   top: 12px;
-  left: 12px;
+  left: 50%;
+  transform: translateX(-50%);
   margin: 0;
   padding: 6px 10px;
   border-radius: 999px;
@@ -779,9 +858,49 @@ button.eta-row {
 }
 
 .leaflet-div-icon.op-pin,
-.leaflet-div-icon.endpoint-pin {
+.leaflet-div-icon.endpoint-pin,
+.leaflet-div-icon.route-stop-pin {
   background: transparent;
   border: 0;
+}
+
+.route-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+}
+
+.route-stop.is-end {
+  height: 28px;
+}
+
+.route-stop-dot {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.35);
+}
+
+.route-stop.is-end .route-stop-dot {
+  width: 16px;
+  height: 16px;
+}
+
+.route-stop.is-selected .route-stop-dot {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.route-stop-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #f8fafc;
+  font: 700 12px/1.3 var(--font-sans), sans-serif;
+  white-space: nowrap;
 }
 
 .op-pin-body {
@@ -1048,9 +1167,6 @@ button.eta-row {
   line-height: 1.35;
 }
 
-.map-stage:has(.walk-chip) .gps-warn {
-  top: 48px;
-}
 
 @media (max-width: 959px) {
   .planner {

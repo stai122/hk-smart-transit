@@ -1,6 +1,6 @@
-import type { Operator, PlannedJourney, RealtimeDeparture } from "@/lib/types";
+import type { Operator, PlanRouteStop, PlannedJourney, RealtimeDeparture } from "@/lib/types";
 
-import type { MapJourney, MapPin } from "./transit-map";
+import type { MapJourney } from "./transit-map";
 import type { TimelineStop } from "./stop-timeline";
 import { placeName } from "./place";
 import { operatorBadge } from "./operators";
@@ -10,6 +10,29 @@ export function stopPinId(operator: Operator, stopId: string): string {
   return `${operator}:${stopId}`;
 }
 
+function fallbackStops(shape: PlannedJourney["geometry"][number]): PlanRouteStop[] {
+  return [
+    {
+      stopId: shape.boardStopId,
+      seq: 1,
+      name: shape.boardName,
+      location: shape.board,
+      role: "board",
+    },
+    {
+      stopId: shape.alightStopId,
+      seq: 2,
+      name: shape.alightName,
+      location: shape.alight,
+      role: "alight",
+    },
+  ];
+}
+
+export function directionStops(shape: PlannedJourney["geometry"][number]): PlanRouteStop[] {
+  return shape.stops.length > 0 ? shape.stops : fallbackStops(shape);
+}
+
 export function journeyTimeline(item: PlannedJourney): TimelineStop[] {
   const stops: TimelineStop[] = [];
   item.geometry.forEach((shape, index) => {
@@ -17,29 +40,25 @@ export function journeyTimeline(item: PlannedJourney): TimelineStop[] {
     if (!leg) {
       return;
     }
-    const boardSeq = leg.stopSeq ?? index * 2 + 1;
-    const hop = Math.max(1, shape.path.length - 1);
     const last = index === item.geometry.length - 1;
-    stops.push({
-      id: stopPinId(leg.operator, shape.boardStopId),
-      seq: boardSeq,
-      name: placeName(shape.boardName),
-      location: shape.board,
-      operator: leg.operator,
-      route: leg.route,
-      walkMin: leg.walkToStopMin,
-      catchability: leg.catchability,
-    });
-    stops.push({
-      id: stopPinId(leg.operator, shape.alightStopId),
-      seq: boardSeq + hop,
-      name: placeName(shape.alightName),
-      location: shape.alight,
-      operator: leg.operator,
-      route: leg.route,
-      walkMin: last ? item.journey.walkToDestinationMin : null,
-      catchability: null,
-    });
+    for (const stop of directionStops(shape)) {
+      stops.push({
+        id: stopPinId(leg.operator, stop.stopId),
+        seq: stop.seq,
+        name: placeName(stop.name),
+        location: stop.location,
+        operator: leg.operator,
+        route: leg.route,
+        role: stop.role,
+        walkMin:
+          stop.role === "board"
+            ? leg.walkToStopMin
+            : stop.role === "alight" && last
+              ? item.journey.walkToDestinationMin
+              : null,
+        catchability: stop.role === "board" ? leg.catchability : null,
+      });
+    }
   });
   return stops;
 }
@@ -53,32 +72,22 @@ export function journeyMap(item: PlannedJourney | null): MapJourney | null {
     paths: item.geometry.map((shape, index) => {
       const leg = item.journey.legs[index];
       const color = leg ? operatorBadge(leg.operator, leg.route).background : "#2563EB";
-      return { points: [...shape.path], color };
+      const points = shape.path.length >= 2 ? shape.path : directionStops(shape).map((stop) => stop.location);
+      return { points: [...points], color };
     }),
     pins: item.geometry.flatMap((shape, index) => {
       const leg = item.journey.legs[index];
       if (!leg) {
         return [];
       }
-      const pins: MapPin[] = [
-        {
-          id: stopPinId(leg.operator, shape.boardStopId),
-          operator: leg.operator,
-          route: leg.route,
-          name: placeName(shape.boardName),
-          location: shape.board,
-        },
-      ];
-      if (index === item.geometry.length - 1) {
-        pins.push({
-          id: stopPinId(leg.operator, shape.alightStopId),
-          operator: leg.operator,
-          route: leg.route,
-          name: placeName(shape.alightName),
-          location: shape.alight,
-        });
-      }
-      return pins;
+      return directionStops(shape).map((stop) => ({
+        id: stopPinId(leg.operator, stop.stopId),
+        operator: leg.operator,
+        route: leg.route,
+        name: placeName(stop.name),
+        location: stop.location,
+        role: stop.role,
+      }));
     }),
   };
 }

@@ -26,12 +26,15 @@ import type {
   OperatorError,
   PlanLegGeometry,
   PlanOmitted,
+  PlanRouteStop,
+  PlanStopRole,
   PlannedJourney,
   RealtimeDeparture,
 } from "@/lib/types";
 
 import {
   searchCandidates,
+  type IndexedRouteStop,
   type JourneyCandidate,
   type MtrCandidate,
   type MtrRide,
@@ -150,6 +153,58 @@ function classifyTrain(ride: MtrRide, departure: RealtimeDeparture): "ok" | "sho
   return "ok";
 }
 
+function roleFor(stopId: string, boardStopId: string, alightStopId: string, seenBoard: boolean, seenAlight: boolean): PlanStopRole {
+  if (!seenBoard && stopId === boardStopId) {
+    return "board";
+  }
+  if (!seenAlight && stopId === alightStopId) {
+    return "alight";
+  }
+  if (!seenBoard) {
+    return "earlier";
+  }
+  if (!seenAlight) {
+    return "via";
+  }
+  return "later";
+}
+
+function routeStops(
+  boardStopId: string,
+  alightStopId: string,
+  boardName: LocalizedText,
+  alightName: LocalizedText,
+  board: GeoPoint,
+  alight: GeoPoint,
+  stops: readonly IndexedRouteStop[],
+): PlanRouteStop[] {
+  const source: IndexedRouteStop[] =
+    stops.length > 0
+      ? [...stops]
+      : [
+          { stopId: boardStopId, seq: 1, name: boardName, location: board },
+          { stopId: alightStopId, seq: 2, name: alightName, location: alight },
+        ];
+  let seenBoard = false;
+  let seenAlight = false;
+  return source.map((stop) => {
+    const role = roleFor(stop.stopId, boardStopId, alightStopId, seenBoard, seenAlight);
+    if (role === "board") {
+      seenBoard = true;
+    }
+    if (role === "alight") {
+      seenAlight = true;
+    }
+    return {
+      stopId: stop.stopId,
+      seq: stop.seq,
+      name: stop.name,
+      location: stop.location,
+      role,
+    };
+  });
+}
+
 function geometryFor(
   boardStopId: string,
   alightStopId: string,
@@ -158,7 +213,18 @@ function geometryFor(
   board: GeoPoint,
   alight: GeoPoint,
   path: readonly GeoPoint[],
+  stops: readonly IndexedRouteStop[],
 ): PlanLegGeometry {
+  const placed = routeStops(
+    boardStopId,
+    alightStopId,
+    boardName,
+    alightName,
+    board,
+    alight,
+    stops,
+  );
+  const line = placed.map((stop) => stop.location);
   return {
     boardStopId,
     alightStopId,
@@ -166,7 +232,8 @@ function geometryFor(
     alightName,
     board,
     alight,
-    path: [...path],
+    path: line.length >= 2 ? line : [...path],
+    stops: placed,
   };
 }
 
@@ -424,6 +491,7 @@ async function evaluateSurface(
         candidate.board.location,
         candidate.alight.location,
         candidate.path,
+        candidate.stops,
       ),
     ],
   };
@@ -528,6 +596,7 @@ async function evaluateMtr(
         ride.board.location,
         ride.alight.location,
         ride.path,
+        ride.stops,
       ),
     );
     earliest = picked.etaMin + ride.rideMin;

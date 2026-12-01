@@ -7,8 +7,9 @@ import type { GeoPoint, PlannedJourney } from "@/lib/types";
 import { formatWalkMinutes } from "@/lib/maps/navigate";
 
 import { EtaRow, etaWarningFromTags } from "./eta-row";
-import { NavigateLink } from "./navigate-link";
 import { placeName } from "./place";
+import { journeyTimeline } from "./selection";
+import { StopTimeline } from "./stop-timeline";
 import { WarningList } from "./warnings";
 
 interface DepartureScreenProps {
@@ -18,6 +19,7 @@ interface DepartureScreenProps {
   sample: boolean;
   missing: boolean;
   navigateFrom: GeoPoint | null;
+  selectedStopId?: string | null;
   onBack: () => void;
   onHighlightStop?: (id: string) => void;
 }
@@ -43,6 +45,7 @@ export function DepartureScreen({
   sample,
   missing,
   navigateFrom,
+  selectedStopId = null,
   onBack,
   onHighlightStop,
 }: DepartureScreenProps) {
@@ -59,6 +62,7 @@ export function DepartureScreen({
   const destination = leg ? placeName(leg.destinationLabel) || placeName(board?.alightName) : "";
   const updated = generatedAt ? clock(generatedAt) : "";
   const stopId = leg && board ? `${leg.operator}:${board.boardStopId}` : null;
+  const stops = item ? journeyTimeline(item) : [];
 
   return (
     <div className="departure">
@@ -103,13 +107,13 @@ export function DepartureScreen({
                 : `步行 ${formatWalkMinutes(item.journey.walkToStopMin)} 到${boardName}。`}
             </span>
           </p>
-          <NavigateLink
-            destination={board.board}
-            stopName={boardName}
-            origin={navigateFrom}
-            onHighlight={stopId && onHighlightStop ? () => onHighlightStop(stopId) : undefined}
+          <StopTimeline
+            stops={stops}
+            selectedId={selectedStopId ?? stopId}
+            navigateFrom={navigateFrom}
+            onSelect={(stop) => onHighlightStop?.(stop.id)}
           />
-          <p className="walk-hint">地圖虛線是步行方向。按鈕會開啟 Google 地圖步行路線。</p>
+          <p className="walk-hint">地圖虛線是步行方向。前往會開啟 Google 地圖步行路線。</p>
           <WarningList tags={item.journey.tags} />
         </>
       ) : (
