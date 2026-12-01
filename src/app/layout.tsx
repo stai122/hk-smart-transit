@@ -12,8 +12,7 @@ const publicSans = Public_Sans({
 
 export const metadata: Metadata = {
   title: "HK Smart Transit",
-  description:
-    "No-ads Hong Kong transit ETAs for KMB, LWB, Citybus, MTR, and green minibuses.",
+  description: "香港巴士、小巴及港鐵的到站時間。沒有廣告。",
   applicationName: "HK Smart Transit",
   appleWebApp: {
     capable: true,
@@ -33,7 +32,7 @@ export default function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html
-      lang="en"
+      lang="zh-Hant"
       className={`${publicSans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">

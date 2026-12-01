@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import {
+  Circle,
+  CircleMarker,
   MapContainer,
   Marker,
   Pane,
@@ -17,6 +19,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 import type { GeoPoint, Operator, RouteIdentity } from "@/lib/types";
+import { liveLocationLayers, type LiveFix } from "@/lib/maps/locate";
 
 import { framePadding } from "./frame";
 import { NavigateLink } from "./navigate-link";
@@ -52,6 +55,11 @@ export interface MapWalk {
 interface TransitMapProps {
   origin: GeoPoint | null;
   destination: GeoPoint | null;
+  /** When true, the blue dot is the origin and the 起點 pin is hidden. */
+  originIsLive?: boolean;
+  liveFix: LiveFix | null;
+  /** Live coordinates for the walking link. Null lets Google Maps use device GPS. */
+  navigateFrom: GeoPoint | null;
   stops: readonly MapPin[];
   journey: MapJourney | null;
   selectedStopId: string | null;
@@ -138,9 +146,11 @@ function StopMarker({
   pin,
   selected,
   onSelectStop,
+  navigateFrom,
 }: {
   pin: MapPin;
   selected: boolean;
+  navigateFrom: GeoPoint | null;
   onSelectStop?: (id: string) => void;
 }) {
   return (
@@ -165,6 +175,7 @@ function StopMarker({
           <NavigateLink
             destination={pin.location}
             stopName={pin.name}
+            origin={navigateFrom}
             onHighlight={() => onSelectStop?.(pin.id)}
           />
         </div>
@@ -176,6 +187,9 @@ function StopMarker({
 export function TransitMap({
   origin,
   destination,
+  originIsLive = false,
+  liveFix,
+  navigateFrom,
   stops,
   journey,
   selectedStopId,
@@ -199,7 +213,7 @@ export function TransitMap({
       className="transit-map"
       zoomControl={false}
       attributionControl
-      aria-label="Hong Kong transit map"
+      aria-label="香港交通地圖"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -226,26 +240,59 @@ export function TransitMap({
           key={pin.id}
           pin={pin}
           selected={pin.id === selectedStopId}
+          navigateFrom={navigateFrom}
           onSelectStop={onSelectStop}
         />
       ))}
+      {liveFix ? <LiveLocation fix={liveFix} /> : null}
       <Pane name="endpoints" style={{ zIndex: 650 }}>
-        {origin ? (
+        {origin && !originIsLive ? (
           <Marker
             position={toTuple(origin)}
-            icon={endpointIcon("From", "#2563EB")}
+            icon={endpointIcon("起點", "#2563EB")}
             interactive={false}
           />
         ) : null}
         {destination ? (
           <Marker
             position={toTuple(destination)}
-            icon={endpointIcon("To", "#0F172A")}
+            icon={endpointIcon("終點", "#0F172A")}
             interactive={false}
           />
         ) : null}
       </Pane>
     </MapContainer>
+  );
+}
+
+function LiveLocation({ fix }: { fix: LiveFix }) {
+  const [circle, dot] = liveLocationLayers(fix);
+  return (
+    <Pane name="user-location" style={{ zIndex: 640 }}>
+      <Circle
+        center={toTuple(circle.center)}
+        radius={circle.radiusMeters}
+        pathOptions={{
+          color: circle.color,
+          weight: circle.weight,
+          fillColor: circle.fillColor,
+          fillOpacity: circle.fillOpacity,
+          opacity: circle.opacity,
+        }}
+        interactive={false}
+      />
+      <CircleMarker
+        center={toTuple(dot.center)}
+        radius={dot.radiusPx}
+        pathOptions={{
+          color: dot.color,
+          weight: dot.weight,
+          fillColor: dot.fillColor,
+          fillOpacity: dot.fillOpacity,
+        }}
+        interactive={false}
+      />
+    </Pane>
   );
 }
 

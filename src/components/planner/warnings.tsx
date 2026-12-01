@@ -3,17 +3,17 @@ import { Warning } from "@phosphor-icons/react";
 import type { JourneyTag } from "@/lib/types";
 
 export const TAG_LABEL: Record<JourneyTag, string> = {
-  "hurry-to-catch": "Hurry",
-  "gmb-possibly-full": "May be full",
-  "mtr-delay": "Delayed",
-  "mtr-special-service": "Special service",
+  "hurry-to-catch": "要趕",
+  "gmb-possibly-full": "或滿座",
+  "mtr-delay": "延誤",
+  "mtr-special-service": "特別班次",
 };
 
 export const TAG_NOTE: Record<JourneyTag, string> = {
-  "hurry-to-catch": "Leave now. This is due within 2 minutes of when you reach the stop.",
-  "gmb-possibly-full": "This green minibus may be full before it reaches your stop.",
-  "mtr-delay": "MTR marks this train delayed.",
-  "mtr-special-service": "MTR is running a special service on this train.",
+  "hurry-to-catch": "現在出發。到達車站時，這班車約在兩分鐘內開出。",
+  "gmb-possibly-full": "這輛小巴可能在到達你的車站前已經滿座。",
+  "mtr-delay": "港鐵顯示這班車延誤。",
+  "mtr-special-service": "港鐵這班車提供特別服務。",
 };
 
 export function WarningTags({ tags }: { tags: readonly JourneyTag[] }) {
