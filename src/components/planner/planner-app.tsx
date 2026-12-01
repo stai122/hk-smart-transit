@@ -26,12 +26,11 @@ import {
   mergeAbortSignals,
 } from "@/lib/planner/refresh";
 
-import { DepartureScreen } from "./departure-screen";
 import { EtaRow, etaWarningFromTags } from "./eta-row";
 import { GpsStatus } from "./gps-status";
 import { NavigateLink } from "./navigate-link";
 import { OperatorBadge } from "./operator-badge";
-import { OPERATOR_LABEL, serviceName } from "./operators";
+import { OPERATOR_LABEL } from "./operators";
 import { placeName } from "./place";
 import { readMapPoint } from "./points";
 import { departureWarning, journeyMap, journeyTimeline, stopPinId } from "./selection";
@@ -47,7 +46,6 @@ const TransitMap = dynamic(
 );
 
 type Endpoint = "origin" | "destination";
-type Screen = "plan" | "depart";
 
 const OPERATORS: Operator[] = ["KMB", "LWB", "CTB", "GMB", "MTR"];
 
@@ -143,7 +141,6 @@ function journeyGroups(items: readonly PlannedJourney[]): JourneyGroup[] {
 
 export function PlannerApp() {
   const [mode, setMode] = useState<Endpoint>("origin");
-  const [screen, setScreen] = useState<Screen>("plan");
   const [origin, setOrigin] = useState<GeoPoint | null>(null);
   const [destination, setDestination] = useState<GeoPoint | null>(null);
   const [stops, setStops] = useState<NearbyStop[]>([]);
@@ -152,7 +149,6 @@ export function PlannerApp() {
   const [plan, setPlan] = useState<PlanApiResponse | null>(null);
   const [planKey, setPlanKey] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [startedId, setStartedId] = useState<string | null>(null);
   const [planError, setPlanError] = useState<string | null>(null);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
   const [stopsNote, setStopsNote] = useState<string | null>(null);
@@ -182,7 +178,6 @@ export function PlannerApp() {
     const params = new URLSearchParams(window.location.search);
     const fromUrl = readMapPoint(params, "originLat", "originLng");
     const toUrl = readMapPoint(params, "destLat", "destLng");
-    const openDeparture = params.get("trip") === "1";
     queueMicrotask(() => {
       if (fromUrl) {
         setOrigin(fromUrl);
@@ -190,9 +185,6 @@ export function PlannerApp() {
       }
       if (toUrl) {
         setDestination(toUrl);
-      }
-      if (openDeparture && fromUrl && toUrl) {
-        setScreen("depart");
       }
       setHydrated(true);
     });
@@ -211,12 +203,9 @@ export function PlannerApp() {
       params.set("destLat", destination.lat.toFixed(6));
       params.set("destLng", destination.lng.toFixed(6));
     }
-    if (screen === "depart" && origin && destination) {
-      params.set("trip", "1");
-    }
     const next = params.toString();
     window.history.replaceState(null, "", next ? `/?${next}` : "/");
-  }, [origin, destination, hydrated, screen]);
+  }, [origin, destination, hydrated]);
 
   useEffect(() => {
     if (!origin) {
@@ -385,19 +374,12 @@ export function PlannerApp() {
     item.journey.legs.some((leg) => !hiddenOps.has(leg.operator)),
   );
   const focused = journeys.find((item) => item.journey.id === selectedId) ?? journeys[0] ?? null;
-  const started = startedId
-    ? (allJourneys.find((item) => item.journey.id === startedId) ?? null)
-    : (journeys[0] ?? null);
-  const departStopId =
-    screen === "depart" && started?.geometry[0] && started.journey.legs[0]
-      ? stopPinId(started.journey.legs[0].operator, started.geometry[0].boardStopId)
-      : null;
   const focusedBoardId =
     focused?.geometry[0] && focused.journey.legs[0]
       ? stopPinId(focused.journey.legs[0].operator, focused.geometry[0].boardStopId)
       : null;
-  const activeStopId = pickedStopId ?? departStopId ?? focusedBoardId;
-  const drawn = journeyMap(screen === "depart" ? started : focused);
+  const activeStopId = pickedStopId ?? focusedBoardId;
+  const drawn = journeyMap(focused);
   const timeline = focused ? journeyTimeline(focused) : [];
   const pins = useMemo(() => {
     const byId = new Map<string, StopPin>();
@@ -433,7 +415,6 @@ export function PlannerApp() {
   const farEnough =
     origin && picked ? walkApproach(origin, picked.location).distanceMeters >= 30 : false;
   const frameKey = [
-    screen,
     farEnough ? "walk" : "ends",
     origin ? `${origin.lat.toFixed(5)},${origin.lng.toFixed(5)}` : "",
     destination ? `${destination.lat.toFixed(5)},${destination.lng.toFixed(5)}` : "",
@@ -445,7 +426,7 @@ export function PlannerApp() {
   ].join("|");
   const frame = useMemo(() => {
     const route = drawn?.paths.flatMap((path) => path.points) ?? [];
-    if (screen === "plan" && origin && picked && farEnough && route.length === 0) {
+    if (origin && picked && farEnough && route.length === 0) {
       return [origin, picked.location];
     }
     return [
@@ -544,22 +525,7 @@ export function PlannerApp() {
     setPickedStopId(null);
   }
 
-  function startTrip() {
-    if (!focused) {
-      return;
-    }
-    setStartedId(focused.journey.id);
-    setScreen("depart");
-  }
-
-  function backToTrips() {
-    setScreen("plan");
-    setStartedId(null);
-    setPickedStopId(null);
-  }
-
   const alert = visibleError ?? (settled ? refreshNote : null) ?? stopsNote;
-  const firstLeg = focused?.journey.legs[0];
   const showingSample = visiblePlan?.sample === true || (stopsSample && !visiblePlan);
   const originLabel = !origin || gpsFollow ? "目前位置" : "已選起點";
   const destinationLabel = destination ? "已選目的地" : "點地圖選目的地";
@@ -581,7 +547,7 @@ export function PlannerApp() {
             selectedStopId={activeStopId}
             walk={mapWalk}
             frame={frame}
-            onPick={screen === "plan" ? pick : undefined}
+            onPick={pick}
             onSelectStop={setPickedStopId}
           />
           {walkChip ? <p className="walk-chip">{walkChip}</p> : null}
@@ -601,24 +567,10 @@ export function PlannerApp() {
           </button>
         </div>
       </div>
-      <section className="panel" aria-label={screen === "depart" ? "這程車" : "行程"}>
+      <section className="panel" aria-label="行程">
         <header className="panel-head">
           <h1>HK Smart Transit</h1>
         </header>
-        {screen === "depart" ? (
-          <DepartureScreen
-            item={started}
-            generatedAt={visiblePlan?.generatedAt ?? null}
-            refreshing={refreshing}
-            sample={visiblePlan?.sample === true}
-            missing={settled && !started}
-            navigateFrom={navigateFrom}
-            selectedStopId={pickedStopId}
-            onBack={backToTrips}
-            onHighlightStop={setPickedStopId}
-          />
-        ) : (
-          <>
             <div className="od-bar" role="group" aria-label="起點與終點">
               <button
                 type="button"
@@ -653,6 +605,11 @@ export function PlannerApp() {
                 {showingSample ? <span className="status-pill status-pill-sample">樣本</span> : null}
                 {loading ? <span className="status-pill">正在規劃</span> : null}
               </div>
+            ) : null}
+            {visiblePlan ? (
+              <p className="freshness" role="status" aria-atomic="true">
+                {freshness(refreshing, clock(visiblePlan.generatedAt))}
+              </p>
             ) : null}
             <div className="op-filters" role="group" aria-label="營運商">
               {OPERATORS.map((operator) => {
@@ -822,21 +779,6 @@ export function PlannerApp() {
                 </section>
               ) : null}
             </div>
-            {focused && firstLeg ? (
-              <div className="start-bar">
-                <p id="start-help" className="start-help">
-                  {serviceName(firstLeg.route)} · 步行 {formatWalkMinutes(focused.journey.walkToStopMin)}
-                </p>
-                <button type="button" className="start-trip" aria-describedby="start-help" onClick={startTrip}>
-                  開始這程
-                </button>
-                <p className="freshness" role="status" aria-atomic="true">
-                  {freshness(refreshing, visiblePlan ? clock(visiblePlan.generatedAt) : null)}
-                </p>
-              </div>
-            ) : null}
-          </>
-        )}
       </section>
     </div>
   );

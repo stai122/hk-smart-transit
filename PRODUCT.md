@@ -12,9 +12,9 @@ A passenger in Hong Kong, often on a phone, who is not a developer. They open a 
 
 ## Product Purpose
 
-HK Smart Transit is a no-ads PWA that shows the fastest KMB, LWB, Citybus, MTR, or green-minibus trip the passenger can still catch, then lets them start that trip and see the next departure, the walk, and any warning.
+HK Smart Transit is a no-ads PWA that shows the fastest KMB, LWB, Citybus, MTR, or green-minibus trip the passenger can still catch, with the route, the stops, the walk, and any warning on the same page.
 
-Success means a non-coder can open a public HTTPS page and visually check the map, the one-tap departure screen, and the warning tags.
+Success means a non-coder can open a public HTTPS page and visually check the map, the selected route, and the warning tags.
 
 ## Positioning
 
@@ -26,7 +26,7 @@ The passenger uses the page outdoors or on the way to a stop. The review copy of
 
 ## Capabilities and Constraints
 
-- One clear action starts the chosen trip and shows the next departure, walking time, and warnings.
+- Choosing a route shows its stops, walking time, and warnings on the planner. There is no separate departure screen.
 - Plan and departure times refresh every 30 seconds. Live operator requests are debounced, cached, and capped. A full city sync and a city-wide live crawl are out of scope.
 - Warning tags stay: Hurry when the ETA is inside the 2-minute window; May be full when a green minibus is boarded after stop sequence 1 or the live remarks say it is full; Delayed when the MTR feed marks the train delayed.
 - Walk time uses street circuity 1.35. That constant stays.

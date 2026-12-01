@@ -144,6 +144,7 @@ button,
 .leaflet-control-attribution {
   padding: 2px 6px;
   max-width: calc(100% - 72px);
+  margin-right: 56px !important;
 }
 
 .leaflet-tooltip.endpoint-label {
@@ -217,11 +218,14 @@ button,
 .status,
 .walk-note,
 .tag-note,
-.freshness,
-.start-help,
-.departure-route {
+.freshness {
   margin: 0;
   color: var(--color-muted-foreground);
+}
+
+.freshness {
+  flex: none;
+  font-size: 0.85rem;
 }
 
 .panel-head p {
@@ -265,8 +269,7 @@ button,
   border-color: var(--color-primary);
 }
 
-.results,
-.departure {
+.results {
   min-height: 0;
   flex: 1 1 auto;
   overflow: auto;
@@ -275,6 +278,7 @@ button,
   flex-direction: column;
   gap: var(--space-sm);
   padding-right: 2px;
+  padding-bottom: 24px;
   scrollbar-color: var(--color-border) transparent;
 }
 
@@ -462,88 +466,6 @@ button,
 .warning-mtr-special-service {
   background: var(--color-delay-bg);
   color: var(--color-delay-fg);
-}
-
-.warnings {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.warning {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-sm);
-  padding: 10px 12px;
-  border-radius: 8px;
-}
-
-.warning strong,
-.warning span span {
-  display: block;
-}
-
-.warning span span {
-  font-weight: 400;
-}
-
-.departure {
-  flex: 1;
-  padding-bottom: var(--space-sm);
-}
-
-.departure-title {
-  margin: var(--space-sm) 0 0;
-  font-size: 1.75rem;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-}
-
-.walk-line {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-sm);
-  margin: 0;
-  font-size: 1.05rem;
-  color: var(--color-foreground);
-}
-
-.start-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: var(--space-sm);
-}
-
-.start-trip {
-  min-height: 48px;
-  width: 100%;
-  border: 0;
-  border-radius: 8px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background-color 180ms ease;
-}
-
-.start-trip:hover,
-.start-trip:focus-visible {
-  background: var(--color-primary-pressed);
-}
-
-.back-trip {
-  align-self: flex-start;
-}
-
-.freshness,
-.start-help {
-  font-size: 0.85rem;
 }
 
 .sr-only {
@@ -867,30 +789,29 @@ button.eta-row {
 .route-stop {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 28px;
-}
-
-.route-stop.is-end {
-  height: 28px;
+  height: 36px;
+  min-width: 36px;
 }
 
 .route-stop-dot {
-  width: 14px;
-  height: 14px;
+  width: 8px;
+  height: 8px;
   flex: none;
+  margin: 0 14px;
   border: 2px solid #ffffff;
   border-radius: 999px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
 }
 
-.route-stop.is-end .route-stop-dot {
-  width: 16px;
-  height: 16px;
+.route-stop.is-end .route-stop-dot,
+.route-stop.is-selected .route-stop-dot {
+  width: 12px;
+  height: 12px;
+  margin: 0 12px;
 }
 
 .route-stop.is-selected .route-stop-dot {
-  outline: 3px solid #2563eb;
+  outline: 3px solid #1d4ed8;
   outline-offset: 2px;
 }
 
@@ -1193,11 +1114,7 @@ button.eta-row {
 
   .results {
     gap: 6px;
-  }
-
-  .start-bar {
-    gap: 4px;
-    padding-top: 4px;
+    padding-bottom: 16px;
   }
 }
 
@@ -1210,11 +1127,6 @@ button.eta-row {
     gap: 4px;
     padding: 8px 12px;
     padding-bottom: calc(8px + env(safe-area-inset-bottom));
-  }
-
-  .start-bar {
-    gap: 4px;
-    padding-top: 2px;
   }
 }
 

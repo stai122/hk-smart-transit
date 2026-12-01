@@ -28,9 +28,10 @@ export interface PlanLegGeometry {
   board: GeoPoint;
   alight: GeoPoint;
   /**
-   * Placed stops along the indexed direction, in running order.
+   * Placed stops along the whole indexed direction, in running order.
    * Stops with no coordinates are omitted rather than given an invented point.
-   * The line through these points follows the stop sequence. It is not a road centreline.
+   * The line joins these stops. These operator feeds publish the sequence,
+   * not a separate road centreline.
    */
   path: GeoPoint[];
   stops: PlanRouteStop[];

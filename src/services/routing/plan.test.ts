@@ -587,16 +587,27 @@ test("the sample index plans a catchable Central to Admiralty trip", async () =>
   );
   assert.ok(result.journeys.length >= 1);
   const first = result.journeys[0]?.journey.legs[0];
-  assert.equal(first?.operator, "KMB");
-  assert.equal(first?.route.operator === "KMB" && first.route.route, "12");
+  assert.equal(first?.operator, "CTB");
+  assert.equal(first?.route.operator === "CTB" && first.route.route, "12");
   assert.equal(first?.catchability, "hurry");
   const sampleShape = result.journeys[0]?.geometry[0];
-  assert.ok(sampleShape && sampleShape.path.length >= 3);
-  assert.ok(sampleShape.stops.length >= 3);
-  const sampleVia = sampleShape.stops.find((stop) => stop.stopId === "A9069A17B1474D76");
-  assert.equal(sampleVia?.role, "via");
-  assert.equal(sampleVia?.location.lat, 22.280854);
-  assert.equal(sampleVia?.location.lng, 114.159427);
+  assert.ok(sampleShape);
+  assert.ok(sampleShape.stops.length >= 30);
+  assert.equal(sampleShape.path.length, sampleShape.stops.length);
+  const board = sampleShape.stops.find((stop) => stop.role === "board");
+  const alight = sampleShape.stops.find((stop) => stop.role === "alight");
+  assert.equal(board?.stopId, "1441");
+  assert.equal(board?.name.tc, "中環 (交易廣場)");
+  assert.equal(alight?.stopId, "518");
+  assert.equal(alight?.name.tc, "金鐘 - 添馬街");
+  assert.equal(sampleShape.stops.some((stop) => stop.role === "earlier"), true);
+  assert.equal(sampleShape.stops.some((stop) => stop.role === "later"), true);
+  const lats = sampleShape.path.map((point) => point.lat);
+  const lngs = sampleShape.path.map((point) => point.lng);
+  assert.ok(Math.max(...lats) - Math.min(...lats) > 0.005);
+  assert.ok(Math.max(...lngs) - Math.min(...lngs) > 0.01);
+  const kmb = result.journeys.find((item) => item.journey.legs[0]?.operator === "KMB");
+  assert.ok(kmb && (kmb.geometry[0]?.stops.length ?? 0) >= 20);
   assert.equal(
     result.journeys.some((item) => item.journey.tags.includes("hurry-to-catch")),
     true,

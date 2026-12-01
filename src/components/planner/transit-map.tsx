@@ -18,6 +18,7 @@ import type { LatLngExpression } from "leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
+import { haversineMeters } from "@/lib/maps/haversine";
 import type { GeoPoint, Operator, PlanStopRole, RouteIdentity } from "@/lib/types";
 import { liveLocationLayers, type LiveFix } from "@/lib/maps/locate";
 
@@ -92,20 +93,24 @@ function routeStopIcon(pin: MapPin, selected: boolean): L.DivIcon {
   const badge = operatorBadge(pin.operator, pin.route);
   const end = pin.role === "board" || pin.role === "alight";
   const tag = pin.role === "board" ? "上車" : pin.role === "alight" ? "落車" : "";
-  const width = tag ? 64 : 16;
-  const height = 28;
+  const width = tag ? 92 : 36;
   const html = `<span class="route-stop${end ? " is-end" : ""}${selected ? " is-selected" : ""}"><span class="route-stop-dot" style="background:${badge.background}"></span>${tag ? `<span class="route-stop-tag">${tag}</span>` : ""}</span>`;
   return L.divIcon({
     className: "route-stop-pin",
     html,
-    iconSize: [width, height],
-    iconAnchor: [8, 14],
-    popupAnchor: [0, -16],
+    iconSize: [width, 36],
+    iconAnchor: [18, 18],
+    popupAnchor: [0, -18],
   });
 }
 
-function samePlace(left: GeoPoint, right: GeoPoint): boolean {
-  return Math.abs(left.lat - right.lat) < 0.0004 && Math.abs(left.lng - right.lng) < 0.0004;
+/** Hide the trip-end pin when the route stop already marks that end. */
+const ENDPOINT_CLEARANCE_M = 250;
+
+function coveredByStop(point: GeoPoint, pins: readonly MapPin[], role: "board" | "alight"): boolean {
+  return pins.some(
+    (pin) => pin.role === role && haversineMeters(pin.location, point) <= ENDPOINT_CLEARANCE_M,
+  );
 }
 
 function MapClick({ onPick }: { onPick?: (point: GeoPoint) => void }) {
@@ -249,14 +254,26 @@ export function TransitMap({
         <Polyline
           key={`${journey.id}:${index}:case`}
           positions={path.points.map((point) => toTuple(point))}
-          pathOptions={{ color: "#0F172A", weight: 9, opacity: 0.45, lineCap: "round", lineJoin: "round" }}
+          pathOptions={{
+            color: "#0F172A",
+            weight: 7,
+            opacity: 0.55,
+            lineCap: "round",
+            lineJoin: "round",
+          }}
         />
       ))}
       {journey?.paths.map((path, index) => (
         <Polyline
           key={`${journey.id}:${index}`}
           positions={path.points.map((point) => toTuple(point))}
-          pathOptions={{ color: path.color, weight: 5, opacity: 0.95, lineCap: "round", lineJoin: "round" }}
+          pathOptions={{
+            color: path.color,
+            weight: 4,
+            opacity: 1,
+            lineCap: "round",
+            lineJoin: "round",
+          }}
         />
       ))}
       {walk ? (
@@ -276,14 +293,14 @@ export function TransitMap({
       ))}
       {liveFix ? <LiveLocation fix={liveFix} /> : null}
       <Pane name="endpoints" style={{ zIndex: 650 }}>
-        {origin && !originIsLive && !journeyPins.some((pin) => pin.role === "board" && samePlace(pin.location, origin)) ? (
+        {origin && !originIsLive && !coveredByStop(origin, journeyPins, "board") ? (
           <Marker
             position={toTuple(origin)}
             icon={endpointIcon("起點", "#2563EB")}
             interactive={false}
           />
         ) : null}
-        {destination && !journeyPins.some((pin) => pin.role === "alight" && samePlace(pin.location, destination)) ? (
+        {destination && !coveredByStop(destination, journeyPins, "alight") ? (
           <Marker
             position={toTuple(destination)}
             icon={endpointIcon("終點", "#0F172A")}
