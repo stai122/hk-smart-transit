@@ -2,12 +2,12 @@
 
 import { useEffect } from "react";
 import {
-  CircleMarker,
   MapContainer,
+  Marker,
   Pane,
   Polyline,
+  Popup,
   TileLayer,
-  Tooltip,
   useMap,
   useMapEvents,
   ZoomControl,
@@ -16,29 +16,66 @@ import type { LatLngExpression } from "leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-import type { GeoPoint, NearbyStop } from "@/lib/types";
+import type { GeoPoint, Operator, RouteIdentity } from "@/lib/types";
 
 import { framePadding } from "./frame";
-import { OPERATOR_COLOR, OPERATOR_LABEL } from "./operators";
+import { NavigateLink } from "./navigate-link";
+import { OperatorBadge } from "./operator-badge";
+import { operatorBadge, operatorMarkerHtml } from "./operators";
 
 const HONG_KONG: LatLngExpression = [22.302, 114.174];
 
+export interface MapPath {
+  points: GeoPoint[];
+  color: string;
+}
+
+export interface MapPin {
+  id: string;
+  operator: Operator;
+  route: RouteIdentity | null;
+  name: string;
+  location: GeoPoint;
+}
+
 export interface MapJourney {
   id: string;
-  paths: GeoPoint[][];
-  points: { location: GeoPoint; label: string }[];
+  paths: MapPath[];
+  pins: MapPin[];
+}
+
+export interface MapWalk {
+  from: GeoPoint;
+  to: GeoPoint;
 }
 
 interface TransitMapProps {
   origin: GeoPoint | null;
   destination: GeoPoint | null;
-  stops: readonly NearbyStop[];
+  stops: readonly MapPin[];
   journey: MapJourney | null;
+  selectedStopId: string | null;
+  walk: MapWalk | null;
+  frame: readonly GeoPoint[];
   onPick?: (point: GeoPoint) => void;
+  onSelectStop?: (id: string) => void;
 }
 
 function toTuple(point: GeoPoint): LatLngExpression {
   return [point.lat, point.lng];
+}
+
+function pinIcon(pin: MapPin, selected: boolean): L.DivIcon {
+  const badge = operatorBadge(pin.operator, pin.route);
+  const html = operatorMarkerHtml(badge, selected);
+  const width = Math.max(76, 48 + badge.markerText.length * 10);
+  return L.divIcon({
+    className: "op-pin",
+    html,
+    iconSize: [width, 28],
+    iconAnchor: [Math.round(width / 2), 30],
+    popupAnchor: [0, -32],
+  });
 }
 
 function MapClick({ onPick }: { onPick?: (point: GeoPoint) => void }) {
@@ -97,12 +134,64 @@ function Frame({ points }: { points: readonly GeoPoint[] }) {
   return null;
 }
 
-export function TransitMap({ origin, destination, stops, journey, onPick }: TransitMapProps) {
-  const frame = [
-    ...(origin ? [origin] : []),
-    ...(destination ? [destination] : []),
-    ...(journey?.points.map((point) => point.location) ?? []),
-  ];
+function StopMarker({
+  pin,
+  selected,
+  onSelectStop,
+}: {
+  pin: MapPin;
+  selected: boolean;
+  onSelectStop?: (id: string) => void;
+}) {
+  return (
+    <Marker
+      position={toTuple(pin.location)}
+      icon={pinIcon(pin, selected)}
+      zIndexOffset={selected ? 400 : 0}
+      eventHandlers={{
+        click: (event) => {
+          L.DomEvent.stopPropagation(event.originalEvent);
+          onSelectStop?.(pin.id);
+        },
+      }}
+    >
+      <Popup>
+        <div className="pin-popup">
+          <strong>{pin.name}</strong>
+          <span className="pin-popup-id">
+            <OperatorBadge operator={pin.operator} route={pin.route} />
+            <span className="eta-route">{operatorBadge(pin.operator, pin.route).routeText}</span>
+          </span>
+          <NavigateLink
+            destination={pin.location}
+            stopName={pin.name}
+            onHighlight={() => onSelectStop?.(pin.id)}
+          />
+        </div>
+      </Popup>
+    </Marker>
+  );
+}
+
+export function TransitMap({
+  origin,
+  destination,
+  stops,
+  journey,
+  selectedStopId,
+  walk,
+  frame,
+  onPick,
+  onSelectStop,
+}: TransitMapProps) {
+  const seen = new Set<string>();
+  const pins = [...stops, ...(journey?.pins ?? [])].filter((pin) => {
+    if (seen.has(pin.id)) {
+      return false;
+    }
+    seen.add(pin.id);
+    return true;
+  });
   return (
     <MapContainer
       center={HONG_KONG}
@@ -119,74 +208,52 @@ export function TransitMap({ origin, destination, stops, journey, onPick }: Tran
       <ZoomControl position="topright" />
       <MapClick onPick={onPick} />
       <Frame points={frame} />
-      {stops.map((stop) => (
-        <CircleMarker
-          key={`${stop.operator}:${stop.stopId}`}
-          center={toTuple(stop.location)}
-          radius={6}
-          pathOptions={{
-            color: "#ffffff",
-            weight: 1,
-            fillColor: OPERATOR_COLOR[stop.operator],
-            fillOpacity: 0.95,
-          }}
-          eventHandlers={
-            onPick
-              ? {
-                  click: (event) => {
-                    L.DomEvent.stopPropagation(event.originalEvent);
-                    onPick(stop.location);
-                  },
-                }
-              : undefined
-          }
-        >
-          <Tooltip>
-            {OPERATOR_LABEL[stop.operator]} · {stop.name.en || stop.name.tc}
-          </Tooltip>
-        </CircleMarker>
-      ))}
       {journey?.paths.map((path, index) => (
         <Polyline
           key={`${journey.id}:${index}`}
-          positions={path.map((point) => toTuple(point))}
-          pathOptions={{ color: "#2563EB", weight: 5, opacity: 0.9 }}
+          positions={path.points.map((point) => toTuple(point))}
+          pathOptions={{ color: path.color, weight: 5, opacity: 0.92 }}
         />
       ))}
-      {journey?.points.map((point, index) => (
-        <CircleMarker
-          key={`${journey.id}:point:${index}`}
-          center={toTuple(point.location)}
-          radius={7}
-          pathOptions={{ color: "#0F172A", weight: 2, fillColor: "#FFFFFF", fillOpacity: 1 }}
-        >
-          <Tooltip>{point.label}</Tooltip>
-        </CircleMarker>
+      {walk ? (
+        <Polyline
+          positions={[toTuple(walk.from), toTuple(walk.to)]}
+          pathOptions={{ color: "#1D4ED8", weight: 4, opacity: 0.95, dashArray: "7 8" }}
+        />
+      ) : null}
+      {pins.map((pin) => (
+        <StopMarker
+          key={pin.id}
+          pin={pin}
+          selected={pin.id === selectedStopId}
+          onSelectStop={onSelectStop}
+        />
       ))}
       <Pane name="endpoints" style={{ zIndex: 650 }}>
         {origin ? (
-          <CircleMarker
-            center={toTuple(origin)}
-            radius={9}
-            pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#2563EB", fillOpacity: 1 }}
-          >
-            <Tooltip permanent direction="top" offset={[0, -6]} className="endpoint-label">
-              From
-            </Tooltip>
-          </CircleMarker>
+          <Marker
+            position={toTuple(origin)}
+            icon={endpointIcon("From", "#2563EB")}
+            interactive={false}
+          />
         ) : null}
         {destination ? (
-          <CircleMarker
-            center={toTuple(destination)}
-            radius={9}
-            pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#0F172A", fillOpacity: 1 }}
-          >
-            <Tooltip permanent direction="bottom" offset={[0, 6]} className="endpoint-label">
-              To
-            </Tooltip>
-          </CircleMarker>
+          <Marker
+            position={toTuple(destination)}
+            icon={endpointIcon("To", "#0F172A")}
+            interactive={false}
+          />
         ) : null}
       </Pane>
     </MapContainer>
   );
+}
+
+function endpointIcon(label: string, color: string): L.DivIcon {
+  return L.divIcon({
+    className: "endpoint-pin",
+    html: `<span class="endpoint-dot" style="background:${color}"></span><span class="endpoint-name">${label}</span>`,
+    iconSize: [64, 28],
+    iconAnchor: [8, 0],
+  });
 }
