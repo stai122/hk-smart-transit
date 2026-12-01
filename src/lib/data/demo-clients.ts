@@ -11,7 +11,8 @@ import type { MtrScheduleResponse } from "@/lib/transit-apis/mtr/types";
 /**
  * Sample departures for the committed Central–Admiralty index.
  * Minutes are relative to `now`, so a plan stays catchable without a live feed.
- * Route 12 is 3 minutes, inside the hurry window for a walk of about a minute.
+ * Citybus 12 boards at Exchange Square. Four minutes is inside the hurry
+ * window for the walk from the sample origin. KMB 101 is later, and catchable.
  */
 export function createDemoClients(now: Date): {
   kmb: KmbLwbClient;
@@ -25,10 +26,10 @@ export function createDemoClients(now: Date): {
     route,
     dir: "O",
     service_type: 1,
-    seq: 1,
-    dest_tc: "金鐘",
-    dest_sc: "金钟",
-    dest_en: "Admiralty",
+    seq: 2,
+    dest_tc: "觀塘(裕民坊)",
+    dest_sc: "观塘(裕民坊)",
+    dest_en: "Kwun Tong (Yue Man Square)",
     eta_seq: 1,
     eta: at(minutes),
     rmk_tc: "",
@@ -36,18 +37,17 @@ export function createDemoClients(now: Date): {
     rmk_en: "",
     data_timestamp: at(0),
   });
-  const kmbMinutes: Record<string, number> = { "12": 3, "101": 16 };
   const ctbRow = (stopId: string): CtbEtaRaw => ({
     co: "CTB",
-    route: "2",
+    route: "12",
     dir: "O",
-    seq: 1,
+    seq: 4,
     stop: stopId,
-    dest_tc: "金鐘",
-    dest_sc: "金钟",
-    dest_en: "Admiralty",
+    dest_tc: "羅便臣道/柏道(循環線)",
+    dest_sc: "罗便臣道/柏道(循环线)",
+    dest_en: "Robinson Road/ Park Road (Circular)",
     eta_seq: 1,
-    eta: at(18),
+    eta: at(4),
     rmk_tc: "",
     rmk_sc: "",
     rmk_en: "",
@@ -71,17 +71,14 @@ export function createDemoClients(now: Date): {
         type: "ETA",
         version: "1.0",
         generated_timestamp: at(0),
-        data: stopId === "K-CEN" ? [kmbRow("12", 3), kmbRow("101", 16)] : [],
+        data: stopId === "8002" ? [kmbRow("101", 16)] : [],
       }),
     getRouteEta: (stopId, route) =>
       Promise.resolve({
         type: "ETA",
         version: "1.0",
         generated_timestamp: at(0),
-        data:
-          stopId === "K-CEN" && kmbMinutes[route] !== undefined
-            ? [kmbRow(route, kmbMinutes[route] ?? 8)]
-            : [],
+        data: stopId === "8002" && route === "101" ? [kmbRow("101", 16)] : [],
       }),
   };
   const ctb: CtbClient = {
@@ -94,7 +91,7 @@ export function createDemoClients(now: Date): {
         type: "ETA",
         version: "2.0",
         generated_timestamp: at(0),
-        data: stopId === "C-CEN" && route === "2" ? [ctbRow(stopId)] : [],
+        data: stopId === "1441" && route === "12" ? [ctbRow(stopId)] : [],
       }),
   };
   const gmb: GmbClient = {

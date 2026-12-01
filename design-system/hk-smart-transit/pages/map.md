@@ -12,3 +12,5 @@ Do not use on this page:
 - Orange as the primary action. Primary actions use `--color-primary` with white text. Orange is the hurry and warning accent, and it keeps black text because white on `#EA580C` fails contrast.
 
 Operator colors on the map are labels for KMB, LWB, Citybus, MTR, and green minibuses. Each marker is also named in text.
+
+A selected route is one continuous line in the operator colour, with a small dot at every stop on that direction. The boarded stop and the stop the passenger taps are highlighted. The line follows the official stop sequence. These feeds do not include a separate road centreline.

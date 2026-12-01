@@ -271,9 +271,9 @@ The home page is an OpenStreetMap map. Tap to set an origin and a destination, o
 
 Project skills for later UI work live in `.cursor/skills/impeccable` and `.cursor/skills/ui-ux-pro-max`. The map follows the minimal transit system in `design-system/hk-smart-transit/`.
 
-## Phase 4: one-tap departure and live refresh
+## Phase 4: selected route and live refresh
 
-After a trip is chosen, **Start this trip** opens the next departure, the walk to the stop, and any warnings (Hurry, May be full, Delayed). The plan and that screen ask for fresh times every 30 seconds. Map taps wait 300ms before a new plan. Live ETA calls share a 15-second cache, duplicate calls in flight, and at most 3 official requests at once. Each live call gives up after 10 seconds. Static downloads used to build the stop index do not use that gate.
+Choosing a route keeps the passenger on the planner. The map draws that direction, the stop list offers a walking link for each stop, and warning tags stay on the row (Hurry, May be full, Delayed). The plan asks for fresh times every 30 seconds. Map taps wait 300ms before a new plan. Live ETA calls share a 15-second cache, duplicate calls in flight, and at most 3 official requests at once. Each live call gives up after 10 seconds. Static downloads used to build the stop index do not use that gate.
 
 The page says when times were updated. It does not tell anyone to run a developer command.
 

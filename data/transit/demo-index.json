@@ -6,83 +6,663 @@
   "kmb": {
     "stops": [
       {
-        "id": "K-CEN",
-        "name": { "en": "Central (Exchange Square)", "tc": "中環（交易廣場）", "sc": "中环（交易广场）" },
-        "lat": 22.2849,
-        "lng": 114.1581
+        "id": "127",
+        "name": {
+          "en": "Rumsey Street, Des Voeux Road Central",
+          "tc": "林士街, 德輔道中",
+          "sc": "林士街, 德辅道中"
+        },
+        "lat": 22.285967,
+        "lng": 114.153925
       },
       {
-        "id": "K-ADM",
-        "name": { "en": "Admiralty (Queensway)", "tc": "金鐘（金鐘道）", "sc": "金钟（金钟道）" },
-        "lat": 22.2784,
-        "lng": 114.1652
+        "id": "8002",
+        "name": {
+          "en": "Pottinger Street, Des Voeux Road Central",
+          "tc": "砵典乍街, 德輔道中",
+          "sc": "砵典乍街, 德辅道中"
+        },
+        "lat": 22.283981,
+        "lng": 114.156322
       },
       {
-        "id": "A9069A17B1474D76",
-        "name": { "en": "STATUE SQUARE", "tc": "皇后像廣場", "sc": "皇后像广场" },
-        "lat": 22.280854,
-        "lng": 114.159427
+        "id": "128",
+        "name": {
+          "en": "Statue Square, Des Voeux Road Central",
+          "tc": "皇后像廣場, 德輔道中",
+          "sc": "皇后像广场, 德辅道中"
+        },
+        "lat": 22.280721,
+        "lng": 114.159835
       },
       {
-        "id": "E74202351AF7F37D",
-        "name": { "en": "LUARD ROAD", "tc": "盧押道", "sc": "卢押道" },
-        "lat": 22.277724,
-        "lng": 114.170967
+        "id": "131",
+        "name": {
+          "en": "Arsenal Street, Hennessy Road",
+          "tc": "軍器廠街, 軒尼詩道",
+          "sc": "军器厂街, 轩尼诗道"
+        },
+        "lat": 22.277814,
+        "lng": 114.169568
+      },
+      {
+        "id": "8053",
+        "name": {
+          "en": "O'Brien Road, Hennessy Road",
+          "tc": "柯布連道, 軒尼詩道",
+          "sc": "柯布连道, 轩尼诗道"
+        },
+        "lat": 22.277661,
+        "lng": 114.172644
+      },
+      {
+        "id": "867",
+        "name": {
+          "en": "Tai Yau Plaza, Fleming Road",
+          "tc": "大有廣場, 菲林明道",
+          "sc": "大有广场, 菲林明道"
+        },
+        "lat": 22.277074,
+        "lng": 114.174934
+      },
+      {
+        "id": "235",
+        "name": {
+          "en": "Heard Street, Wan Chai Road",
+          "tc": "克街, 灣仔道",
+          "sc": "克街, 湾仔道"
+        },
+        "lat": 22.277155,
+        "lng": 114.177107
+      },
+      {
+        "id": "8057",
+        "name": {
+          "en": "South Pacific Hotel, Morrison Hill Road",
+          "tc": "南洋酒店, 摩理臣山道",
+          "sc": "南洋酒店, 摩理臣山道"
+        },
+        "lat": 22.277019,
+        "lng": 114.180329
+      },
+      {
+        "id": "9015",
+        "name": {
+          "en": "Cross Harbour Tunnel Bus-Bus Interchange",
+          "tc": "海底隧道巴士轉乘站",
+          "sc": "海底隧道巴士转乘站"
+        },
+        "lat": 22.303109,
+        "lng": 114.180261
+      },
+      {
+        "id": "4135",
+        "name": {
+          "en": "Valley Road, Chatham Road North",
+          "tc": "山谷道, 漆咸道北",
+          "sc": "山谷道, 漆咸道北"
+        },
+        "lat": 22.309367,
+        "lng": 114.183862
+      },
+      {
+        "id": "4136",
+        "name": {
+          "en": "Pak Kung Street, Chatham Road North",
+          "tc": "北拱街, 漆咸道北",
+          "sc": "北拱街, 漆咸道北"
+        },
+        "lat": 22.312193,
+        "lng": 114.186114
+      },
+      {
+        "id": "4137",
+        "name": {
+          "en": "Lok Shan Road, Ma Tau Wai Road",
+          "tc": "落山道, 馬頭圍道",
+          "sc": "落山道, 马头围道"
+        },
+        "lat": 22.316808,
+        "lng": 114.187483
+      },
+      {
+        "id": "817",
+        "name": {
+          "en": "Tin Kwong Road, Ma Tau Wai Road",
+          "tc": "天光道, 馬頭圍道",
+          "sc": "天光道, 马头围道"
+        },
+        "lat": 22.319553,
+        "lng": 114.187454
+      },
+      {
+        "id": "9026",
+        "name": {
+          "en": "Geranium House Ma Tau Wai Estate, Ma Tau Chung Road",
+          "tc": "馬頭圍邨洋葵樓, 馬頭涌道",
+          "sc": "马头围邨洋葵楼, 马头涌道"
+        },
+        "lat": 22.322353,
+        "lng": 114.187541
+      },
+      {
+        "id": "4185",
+        "name": {
+          "en": "Argyle Street Playground, Ma Tau Chung Road",
+          "tc": "亞皆老街遊樂場, 馬頭涌道",
+          "sc": "亚皆老街游乐场, 马头涌道"
+        },
+        "lat": 22.326389,
+        "lng": 114.189532
+      },
+      {
+        "id": "820",
+        "name": {
+          "en": "Kowloon City - Nga Tsin Wai Road, Prince Edward Road East",
+          "tc": "九龍城–衙前圍道, 太子道東",
+          "sc": "九龙城–衙前围道, 太子道东"
+        },
+        "lat": 22.328737,
+        "lng": 114.192114
+      },
+      {
+        "id": "822",
+        "name": {
+          "en": "King Tai Street, Prince Edward Road East",
+          "tc": "景泰街, 太子道東",
+          "sc": "景泰街, 太子道东"
+        },
+        "lat": 22.334209,
+        "lng": 114.199239
+      },
+      {
+        "id": "12497",
+        "name": {
+          "en": "Choi Hung Estate, Prince Edward Road East",
+          "tc": "彩虹邨, 太子道東",
+          "sc": "彩虹邨, 太子道东"
+        },
+        "lat": 22.335328,
+        "lng": 114.204248
+      },
+      {
+        "id": "823",
+        "name": {
+          "en": "Ping Shek Estate, Prince Edward Road East",
+          "tc": "坪石邨, 太子道東",
+          "sc": "坪石邨, 太子道东"
+        },
+        "lat": 22.333178,
+        "lng": 114.207189
+      },
+      {
+        "id": "1150",
+        "name": {
+          "en": "Kai Yip Estate, Kwun Tong Road",
+          "tc": "啟業邨, 觀塘道",
+          "sc": "启业邨, 观塘道"
+        },
+        "lat": 22.33064,
+        "lng": 114.21044
+      },
+      {
+        "id": "8318",
+        "name": {
+          "en": "Kowloon Bay Station, Kwun Tong Road",
+          "tc": "九龍灣站, 觀塘道",
+          "sc": "九龙湾站, 观塘道"
+        },
+        "lat": 22.325455,
+        "lng": 114.214331
+      },
+      {
+        "id": "1151",
+        "name": {
+          "en": "Lower Ngau Tau Kok Estate, Kwun Tong Road",
+          "tc": "牛頭角下邨, 觀塘道",
+          "sc": "牛头角下邨, 观塘道"
+        },
+        "lat": 22.321717,
+        "lng": 114.214641
+      },
+      {
+        "id": "1152",
+        "name": {
+          "en": "Kwun Tong Road Sitting-out Area, Kwun Tong Road",
+          "tc": "觀塘道休憩處, 觀塘道",
+          "sc": "观塘道休憩处, 观塘道"
+        },
+        "lat": 22.317869,
+        "lng": 114.215135
+      },
+      {
+        "id": "10000148",
+        "name": {
+          "en": "Ngau Tau Kok Station, Kwun Tong Road",
+          "tc": "牛頭角站, 觀塘道",
+          "sc": "牛头角站, 观塘道"
+        },
+        "lat": 22.314698,
+        "lng": 114.220666
+      },
+      {
+        "id": "8225",
+        "name": {
+          "en": "KWUN TONG (YUE MAN SQUARE) BUS TERMINUS",
+          "tc": "觀塘(裕民坊)總站",
+          "sc": "观塘(裕民坊)总站"
+        },
+        "lat": 22.31439,
+        "lng": 114.224791
       }
     ],
     "variants": [
       {
-        "route": "12",
-        "bound": "O",
-        "serviceType": 1,
-        "origin": { "en": "Central", "tc": "中環", "sc": "中环" },
-        "destination": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
-        "stopIds": ["K-CEN", "A9069A17B1474D76", "K-ADM", "E74202351AF7F37D"]
-      },
-      {
         "route": "101",
         "bound": "O",
         "serviceType": 1,
-        "origin": { "en": "Central", "tc": "中環", "sc": "中环" },
-        "destination": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
-        "stopIds": ["K-CEN", "A9069A17B1474D76", "K-ADM", "E74202351AF7F37D"]
+        "origin": {
+          "en": "Central (Des Voeux Road Central)",
+          "tc": "中環(德輔道中)",
+          "sc": "中环(德辅道中)"
+        },
+        "destination": {
+          "en": "Kwun Tong (Yue Man Square)",
+          "tc": "觀塘(裕民坊)",
+          "sc": "观塘(裕民坊)"
+        },
+        "stopIds": [
+          "127",
+          "8002",
+          "128",
+          "131",
+          "8053",
+          "867",
+          "235",
+          "8057",
+          "9015",
+          "4135",
+          "4136",
+          "4137",
+          "817",
+          "9026",
+          "4185",
+          "820",
+          "822",
+          "12497",
+          "823",
+          "1150",
+          "8318",
+          "1151",
+          "1152",
+          "10000148",
+          "8225"
+        ]
       }
     ]
   },
   "ctb": {
     "stops": [
       {
-        "id": "C-CEN",
-        "name": { "en": "Central Ferry Piers", "tc": "中環碼頭", "sc": "中环码头" },
-        "lat": 22.2865,
-        "lng": 114.1572
+        "id": "359",
+        "name": {
+          "en": "Central Ferry - Discovery Bay Ferry, Man Kwong Street",
+          "tc": "中環碼頭 - 愉景灣渡輪, 民光街",
+          "sc": "中环码头 - 愉景湾渡轮, 民光街"
+        },
+        "lat": 22.287656,
+        "lng": 114.156962
       },
       {
-        "id": "C-ADM",
-        "name": { "en": "Admiralty Station", "tc": "金鐘站", "sc": "金钟站" },
-        "lat": 22.2788,
-        "lng": 114.1646
+        "id": "10241",
+        "name": {
+          "en": "Central Ferry – Cheung Chau & Lamma Island Ferry",
+          "tc": "中環碼頭 - 長洲及南丫島渡輪",
+          "sc": "中环码头 - 长洲及南丫岛渡轮"
+        },
+        "lat": 22.287006,
+        "lng": 114.159194
       },
       {
-        "id": "001031",
-        "name": { "en": "City Hall, Connaught Road Central", "tc": "大會堂, 干諾道中", "sc": "大会堂, 干诺道中" },
-        "lat": 22.281868,
-        "lng": 114.161532
+        "id": "360",
+        "name": {
+          "en": "Central Ferry - Star Ferry",
+          "tc": "中環碼頭 - 天星小輪",
+          "sc": "中环码头 - 天星小轮"
+        },
+        "lat": 22.286699,
+        "lng": 114.160194
       },
       {
-        "id": "002479",
-        "name": { "en": "Three Pacific Place, Queen's Road East", "tc": "太古廣場三座, 皇后大道東", "sc": "太古广场三座, 皇后大道东" },
-        "lat": 22.277614,
-        "lng": 114.167847
+        "id": "1441",
+        "name": {
+          "en": "Central (Exchange Square)",
+          "tc": "中環 (交易廣場)",
+          "sc": "中环 (交易广场)"
+        },
+        "lat": 22.284152,
+        "lng": 114.15772
+      },
+      {
+        "id": "28",
+        "name": {
+          "en": "Jardine House, Connaught Road Central",
+          "tc": "怡和大廈, 干諾道中",
+          "sc": "怡和大厦, 干诺道中"
+        },
+        "lat": 22.282681,
+        "lng": 114.159263
+      },
+      {
+        "id": "518",
+        "name": {
+          "en": "Admiralty - Tamar Street",
+          "tc": "金鐘 - 添馬街",
+          "sc": "金钟 - 添马街"
+        },
+        "lat": 22.27915,
+        "lng": 114.163979
+      },
+      {
+        "id": "257",
+        "name": {
+          "en": "HSBC Main Building, Queen's Road Central",
+          "tc": "匯豐總行大廈, 皇后大道中",
+          "sc": "汇丰总行大厦, 皇后大道中"
+        },
+        "lat": 22.27989,
+        "lng": 114.159108
+      },
+      {
+        "id": "261",
+        "name": {
+          "en": "Lan Kwai Fong, D'Aguilar Street",
+          "tc": "蘭桂坊, 德己立街",
+          "sc": "兰桂坊, 德己立街"
+        },
+        "lat": 22.281443,
+        "lng": 114.15608
+      },
+      {
+        "id": "262",
+        "name": {
+          "en": "Lyndhurst Terrace",
+          "tc": "擺花街",
+          "sc": "摆花街"
+        },
+        "lat": 22.282463,
+        "lng": 114.154188
+      },
+      {
+        "id": "263",
+        "name": {
+          "en": "Tai Kwun Hollywood Road",
+          "tc": "大館, 荷李活道",
+          "sc": "大馆, 荷李活道"
+        },
+        "lat": 22.28194,
+        "lng": 114.154275
+      },
+      {
+        "id": "264",
+        "name": {
+          "en": "The Centrium, Arbuthnot Road",
+          "tc": "中央廣場, 亞畢諾道",
+          "sc": "中央广场, 亚毕诺道"
+        },
+        "lat": 22.280013,
+        "lng": 114.154591
+      },
+      {
+        "id": "246",
+        "name": {
+          "en": "Caritas Centre, Caine Road",
+          "tc": "明愛中心, 堅道",
+          "sc": "明爱中心, 坚道"
+        },
+        "lat": 22.279393,
+        "lng": 114.154208
+      },
+      {
+        "id": "247",
+        "name": {
+          "en": "Dr Sun Yat-sen Museum, Caine Road",
+          "tc": "孫中山紀念館, 堅道",
+          "sc": "孙中山纪念馆, 坚道"
+        },
+        "lat": 22.281352,
+        "lng": 114.151888
+      },
+      {
+        "id": "248",
+        "name": {
+          "en": "Ladder Street, Caine Road",
+          "tc": "樓梯街, 堅道",
+          "sc": "楼梯街, 坚道"
+        },
+        "lat": 22.282878,
+        "lng": 114.149394
+      },
+      {
+        "id": "249",
+        "name": {
+          "en": "Seymour Road, Caine Road",
+          "tc": "西摩道, 堅道",
+          "sc": "西摩道, 坚道"
+        },
+        "lat": 22.283122,
+        "lng": 114.147939
+      },
+      {
+        "id": "265",
+        "name": {
+          "en": "Euston Court, Bonham Road",
+          "tc": "豫苑, 般咸道",
+          "sc": "豫苑, 般咸道"
+        },
+        "lat": 22.284819,
+        "lng": 114.144853
+      },
+      {
+        "id": "266",
+        "name": {
+          "en": "Eastern Street, Bonham Road",
+          "tc": "東邊街, 般咸道",
+          "sc": "东边街, 般咸道"
+        },
+        "lat": 22.284159,
+        "lng": 114.144241
+      },
+      {
+        "id": "267",
+        "name": {
+          "en": "St. Stephen's Girls' College, Park Road",
+          "tc": "聖士提反女子中學, 柏道",
+          "sc": "圣士提反女子中学, 柏道"
+        },
+        "lat": 22.283897,
+        "lng": 114.143504
+      },
+      {
+        "id": "268",
+        "name": {
+          "en": "Euston Court, Park Road",
+          "tc": "豫苑, 柏道",
+          "sc": "豫苑, 柏道"
+        },
+        "lat": 22.284412,
+        "lng": 114.144998
+      },
+      {
+        "id": "269",
+        "name": {
+          "en": "Ying Wa Girls' School, Robinson Road",
+          "tc": "英華女學校, 羅便臣道",
+          "sc": "英华女学校, 罗便臣道"
+        },
+        "lat": 22.28257,
+        "lng": 114.146813
+      },
+      {
+        "id": "13154",
+        "name": {
+          "en": "Peaksville, Robinson Road",
+          "tc": "蔚巒閣, 羅便臣道",
+          "sc": "蔚峦阁, 罗便臣道"
+        },
+        "lat": 22.281948,
+        "lng": 114.147628
+      },
+      {
+        "id": "1435",
+        "name": {
+          "en": "Merry Court, Castle Road",
+          "tc": "美麗閣, 衛城道",
+          "sc": "美丽阁, 卫城道"
+        },
+        "lat": 22.282155,
+        "lng": 114.148977
+      },
+      {
+        "id": "252",
+        "name": {
+          "en": "Robinson Road, Seymour Road",
+          "tc": "羅便臣道, 西摩道",
+          "sc": "罗便臣道, 西摩道"
+        },
+        "lat": 22.280882,
+        "lng": 114.150714
+      },
+      {
+        "id": "253",
+        "name": {
+          "en": "Raimondi College, Robinson Road",
+          "tc": "高主教書院, 羅便臣道",
+          "sc": "高主教书院, 罗便臣道"
+        },
+        "lat": 22.278652,
+        "lng": 114.153267
+      },
+      {
+        "id": "254",
+        "name": {
+          "en": "Garden Terrace, Robinson Road",
+          "tc": "花園台, 羅便臣道",
+          "sc": "花园台, 罗便臣道"
+        },
+        "lat": 22.276034,
+        "lng": 114.154936
+      },
+      {
+        "id": "255",
+        "name": {
+          "en": "HK Zoological & Botanical Garden, Garden Road",
+          "tc": "香港動植物公園, 花園道",
+          "sc": "香港动植物公园, 花园道"
+        },
+        "lat": 22.277515,
+        "lng": 114.157701
+      },
+      {
+        "id": "256",
+        "name": {
+          "en": "St. John's Cathedral, Garden Road",
+          "tc": "聖約翰座堂, 花園道",
+          "sc": "圣约翰座堂, 花园道"
+        },
+        "lat": 22.278283,
+        "lng": 114.159671
+      },
+      {
+        "id": "21",
+        "name": {
+          "en": "Statue Square, Connaught Road Central",
+          "tc": "皇后像廣場, 干諾道中",
+          "sc": "皇后像广场, 干诺道中"
+        },
+        "lat": 22.281958,
+        "lng": 114.160136
+      },
+      {
+        "id": "588",
+        "name": {
+          "en": "Queen Victoria Street, Connaught Road Central",
+          "tc": "域多利皇后街, 干諾道中",
+          "sc": "域多利皇后街, 干诺道中"
+        },
+        "lat": 22.284414,
+        "lng": 114.156652
+      },
+      {
+        "id": "8006",
+        "name": {
+          "en": "Jubilee Street, Connaught Road Central",
+          "tc": "租庇利街, 干諾道中",
+          "sc": "租庇利街, 干诺道中"
+        },
+        "lat": 22.285371,
+        "lng": 114.155885
+      },
+      {
+        "id": "8008",
+        "name": {
+          "en": "Wing Wo Street, Connaught Road Central",
+          "tc": "永和街, 干諾道中",
+          "sc": "永和街, 干诺道中"
+        },
+        "lat": 22.286175,
+        "lng": 114.154575
       }
     ],
     "variants": [
       {
-        "route": "2",
+        "route": "12",
         "direction": "outbound",
-        "origin": { "en": "Central", "tc": "中環", "sc": "中环" },
-        "destination": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
-        "stopIds": ["C-CEN", "001031", "C-ADM", "002479"]
+        "origin": {
+          "en": "Central (Central Ferry Piers, PIER 3)",
+          "tc": "中環(中環渡輪碼頭3號)",
+          "sc": "中环(中环渡轮码头3号)"
+        },
+        "destination": {
+          "en": "Robinson Road/ Park Road (Circular)",
+          "tc": "羅便臣道/柏道(循環線)",
+          "sc": "罗便臣道/柏道(循环线)"
+        },
+        "stopIds": [
+          "359",
+          "10241",
+          "360",
+          "1441",
+          "28",
+          "518",
+          "257",
+          "261",
+          "262",
+          "263",
+          "264",
+          "246",
+          "247",
+          "248",
+          "249",
+          "265",
+          "266",
+          "267",
+          "268",
+          "269",
+          "13154",
+          "1435",
+          "252",
+          "253",
+          "254",
+          "255",
+          "256",
+          "518",
+          "21",
+          "588",
+          "8006",
+          "8008",
+          "359"
+        ]
       }
     ]
   },
@@ -90,19 +670,31 @@
     "stops": [
       {
         "id": "2001",
-        "name": { "en": "Aberdeen", "tc": "香港仔", "sc": "香港仔" },
+        "name": {
+          "en": "Aberdeen",
+          "tc": "香港仔",
+          "sc": "香港仔"
+        },
         "lat": 22.248,
         "lng": 114.155
       },
       {
         "id": "2002",
-        "name": { "en": "Central (Ice House Street)", "tc": "中環（雪廠街）", "sc": "中环（雪厂街）" },
+        "name": {
+          "en": "Central (Ice House Street)",
+          "tc": "中環（雪廠街）",
+          "sc": "中环（雪厂街）"
+        },
         "lat": 22.2816,
         "lng": 114.1576
       },
       {
         "id": "2003",
-        "name": { "en": "Admiralty (Tamar Street)", "tc": "金鐘（添馬街）", "sc": "金钟（添马街）" },
+        "name": {
+          "en": "Admiralty (Tamar Street)",
+          "tc": "金鐘（添馬街）",
+          "sc": "金钟（添马街）"
+        },
         "lat": 22.2802,
         "lng": 114.1655
       }
@@ -112,16 +704,37 @@
         "region": "HKI",
         "routeId": 9001,
         "routeCode": "4",
-        "description": { "en": "Central to Admiralty", "tc": "中環至金鐘", "sc": "中环至金钟" },
+        "description": {
+          "en": "Central to Admiralty",
+          "tc": "中環至金鐘",
+          "sc": "中环至金钟"
+        },
         "directions": [
           {
             "routeSeq": 1,
-            "origin": { "en": "Aberdeen", "tc": "香港仔", "sc": "香港仔" },
-            "destination": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
+            "origin": {
+              "en": "Aberdeen",
+              "tc": "香港仔",
+              "sc": "香港仔"
+            },
+            "destination": {
+              "en": "Admiralty",
+              "tc": "金鐘",
+              "sc": "金钟"
+            },
             "stops": [
-              { "stopSeq": 1, "stopId": "2001" },
-              { "stopSeq": 2, "stopId": "2002" },
-              { "stopSeq": 3, "stopId": "2003" }
+              {
+                "stopSeq": 1,
+                "stopId": "2001"
+              },
+              {
+                "stopSeq": 2,
+                "stopId": "2002"
+              },
+              {
+                "stopSeq": 3,
+                "stopId": "2003"
+              }
             ]
           }
         ]
@@ -130,30 +743,54 @@
   },
   "mtr": {
     "linesCsv": "demo",
-    "coordinateSource": "Sample coordinates for Central and Admiralty. Not a live OpenStreetMap join.",
+    "coordinateSource": "Sample coordinates for Central and Admiralty only. Island Line publishes no track shape and has no intermediate station between these two.",
     "stations": [
       {
         "code": "CEN",
         "stationId": "1",
-        "name": { "en": "Central", "tc": "中環", "sc": "中环" },
+        "name": {
+          "en": "Central",
+          "tc": "中環",
+          "sc": "中环"
+        },
         "lat": 22.2819,
         "lng": 114.1583,
-        "lines": ["ISL"]
+        "lines": [
+          "ISL"
+        ]
       },
       {
         "code": "ADM",
         "stationId": "2",
-        "name": { "en": "Admiralty", "tc": "金鐘", "sc": "金钟" },
+        "name": {
+          "en": "Admiralty",
+          "tc": "金鐘",
+          "sc": "金钟"
+        },
         "lat": 22.2794,
         "lng": 114.1646,
-        "lines": ["ISL"]
+        "lines": [
+          "ISL"
+        ]
       }
     ],
     "sequences": [
-      { "line": "ISL", "direction": "UT", "stations": ["CEN", "ADM"] }
+      {
+        "line": "ISL",
+        "direction": "UT",
+        "stations": [
+          "CEN",
+          "ADM"
+        ]
+      }
     ],
     "rideEdges": [
-      { "from": "CEN", "to": "ADM", "line": "ISL", "direction": "UT" }
+      {
+        "from": "CEN",
+        "to": "ADM",
+        "line": "ISL",
+        "direction": "UT"
+      }
     ],
     "interchanges": []
   }
