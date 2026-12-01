@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored project skills are not application source.
+    ".cursor/**",
   ]),
 ]);
 

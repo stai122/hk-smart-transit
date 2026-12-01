@@ -3,7 +3,13 @@ import { HaversineWalkTimeProvider } from "./haversine";
 import { OsrmWalkTimeProvider } from "./osrm";
 import type { MapModule, WalkProviderId, WalkTimeProvider } from "./types";
 
-export { haversineMeters, HaversineWalkTimeProvider } from "./haversine";
+export {
+  estimateWalk,
+  haversineMeters,
+  HaversineWalkTimeProvider,
+  STREET_CIRCUITY,
+  WALK_METRES_PER_MIN,
+} from "./haversine";
 export { GoogleMapsWalkTimeProvider } from "./google-maps";
 export { OsrmWalkTimeProvider } from "./osrm";
 export { WalkProviderNotConfiguredError } from "./types";
@@ -31,8 +37,8 @@ export function createWalkTimeProvider(
 }
 
 /**
- * Map module seam. Leaflet and tile setup are intentionally absent.
- * The walk estimator is the only behaviour Phase 1 provides.
+ * Walk-time seam. The Leaflet + OpenStreetMap UI lives in
+ * `src/components/planner`. Google and OSRM walk providers stay unwired.
  */
 export function createMapModule(
   walkTime: WalkTimeProvider = new HaversineWalkTimeProvider(),
