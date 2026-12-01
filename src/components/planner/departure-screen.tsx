@@ -4,27 +4,25 @@ import { ArrowLeft, PersonSimpleWalk } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
 
 import type { PlannedJourney } from "@/lib/types";
-import { formatHongKongIso } from "@/lib/types";
+import { formatWalkMinutes } from "@/lib/maps/navigate";
 
-import { serviceName } from "./operators";
+import { EtaRow, etaWarningFromTags } from "./eta-row";
+import { NavigateLink } from "./navigate-link";
+import { placeName } from "./place";
 import { WarningList } from "./warnings";
 
 interface DepartureScreenProps {
   item: PlannedJourney | null;
-  departAt: string | null;
   generatedAt: string | null;
   refreshing: boolean;
   sample: boolean;
   missing: boolean;
   onBack: () => void;
+  onHighlightStop?: (id: string) => void;
 }
 
-function clock(iso: string): string {
-  return /T(\d{2}:\d{2})/.exec(iso)?.[1] ?? "";
-}
-
-function duration(value: number): string {
-  const rounded = Math.round(value);
+function walkPhrase(minutes: number): string {
+  const rounded = Math.round(minutes);
   if (rounded < 1) {
     return "under a minute";
   }
@@ -34,22 +32,18 @@ function duration(value: number): string {
   return `${rounded} min`;
 }
 
-function dueClock(departAt: string, etaMin: number): string {
-  const depart = new Date(departAt);
-  if (Number.isNaN(depart.getTime()) || !Number.isFinite(etaMin)) {
-    return "";
-  }
-  return clock(formatHongKongIso(new Date(depart.getTime() + etaMin * 60_000)));
+function clock(iso: string): string {
+  return /T(\d{2}:\d{2})/.exec(iso)?.[1] ?? "";
 }
 
 export function DepartureScreen({
   item,
-  departAt,
   generatedAt,
   refreshing,
   sample,
   missing,
   onBack,
+  onHighlightStop,
 }: DepartureScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const journeyId = item?.journey.id ?? "none";
@@ -60,10 +54,11 @@ export function DepartureScreen({
   const leg = item?.journey.legs[0];
   const board = item?.geometry[0];
   const nextLeg = item?.journey.legs[1];
-  const boardName = board ? board.boardName.en || board.boardName.tc : "the stop";
-  const alightName = board ? board.alightName.en || board.alightName.tc : "";
-  const due = leg && departAt ? dueClock(departAt, leg.catchableEtaMin) : "";
+  const boardName = board ? placeName(board.boardName) : "the stop";
+  const boardNameEn = board ? board.boardName.en || board.boardName.tc : "the stop";
+  const destination = leg ? placeName(leg.destinationLabel) || placeName(board?.alightName) : "";
   const updated = generatedAt ? clock(generatedAt) : "";
+  const stopId = leg && board ? `${leg.operator}:${board.boardStopId}` : null;
 
   return (
     <div className="departure">
@@ -71,17 +66,31 @@ export function DepartureScreen({
         <ArrowLeft size={18} aria-hidden="true" />
         Back to trips
       </button>
-      {leg && item ? (
+      {leg && item && board ? (
         <>
-          <h2 ref={headingRef} tabIndex={-1} className="departure-title">
-            Leaves in {duration(leg.catchableEtaMin)}
+          <h2 ref={headingRef} tabIndex={-1} className="sr-only">
+            往 {destination || boardName}，{formatWalkMinutes(leg.catchableEtaMin)}後開出
           </h2>
-          <p className="departure-route">
-            {serviceName(leg.route)} from {boardName}.
-            {due ? ` Due at ${due}.` : ""}
-          </p>
-          {alightName ? <p className="departure-route">Get off at {alightName}.</p> : null}
-          {nextLeg ? <p className="departure-route">Then {serviceName(nextLeg.route)}.</p> : null}
+          <EtaRow
+            operator={leg.operator}
+            route={leg.route}
+            destination={destination || boardName}
+            stopName={boardName}
+            etaMin={leg.catchableEtaMin}
+            signal={sample ? "sample" : "live"}
+            warning={etaWarningFromTags(leg.tags)}
+          />
+          {nextLeg ? (
+            <EtaRow
+              operator={nextLeg.operator}
+              route={nextLeg.route}
+              destination={placeName(nextLeg.destinationLabel) || "轉車"}
+              stopName="轉車"
+              etaMin={nextLeg.catchableEtaMin}
+              signal={sample ? "sample" : "live"}
+              warning={etaWarningFromTags(nextLeg.tags)}
+            />
+          ) : null}
           {sample ? <p className="status">Sample times for Central and Admiralty.</p> : null}
           <p className="freshness" role="status" aria-atomic="true">
             {refreshing
@@ -94,10 +103,16 @@ export function DepartureScreen({
             <PersonSimpleWalk size={20} aria-hidden="true" />
             <span>
               {leg.operator === "MTR"
-                ? `About ${duration(item.journey.walkToStopMin)} to ${boardName}, including time to reach the platform.`
-                : `Walk ${duration(item.journey.walkToStopMin)} to ${boardName}.`}
+                ? `About ${walkPhrase(item.journey.walkToStopMin)} to ${boardNameEn}, including time to reach the platform.`
+                : `Walk ${walkPhrase(item.journey.walkToStopMin)} to ${boardNameEn}.`}
             </span>
           </p>
+          <NavigateLink
+            destination={board.board}
+            stopName={boardName}
+            onHighlight={stopId && onHighlightStop ? () => onHighlightStop(stopId) : undefined}
+          />
+          <p className="walk-hint">地圖虛線是步行方向。按鈕會開啟 Google 地圖步行路線。</p>
           <WarningList tags={item.journey.tags} />
         </>
       ) : (
