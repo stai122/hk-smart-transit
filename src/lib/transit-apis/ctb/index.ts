@@ -1,4 +1,5 @@
 export type { CtbClient } from "./client";
+export { ctbClient } from "./live";
 export type {
   CtbDirectionPath,
   CtbEtaRaw,

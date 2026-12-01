@@ -2,7 +2,7 @@
 
 A no-ads, minimal full-stack PWA for Hong Kong commuting. It will unify real-time ETAs for KMB, LWB, Citybus (CTB), MTR heavy rail, and green minibuses (GMB), and rank the fastest way to a destination using live catchability: a trip is skipped when the passenger cannot walk to the stop in time.
 
-Phase 1 is the app shell, the PWA baseline, the folder layout, and the shared TypeScript model. It does not call operator feeds, sync data, search routes, or draw a map.
+Phase 1 is the app shell, the PWA baseline, the folder layout, and the shared TypeScript model. Phase 2 adds the static index and the `/api/eta` and `/api/nearby` proxies. Journey search and the map UI come later.
 
 ## Phase 1 directory tree
 
@@ -16,6 +16,11 @@ Phase 1 is the app shell, the PWA baseline, the folder layout, and the shared Ty
 ├── next.config.ts
 ├── package.json
 ├── package-lock.json
+├── scripts/
+│   ├── sync-transit-data.ts
+│   └── sync/
+│       ├── csv.ts
+│       └── pool.ts
 ├── public/
 │   ├── icons/
 │   │   ├── apple-touch-icon.png
@@ -27,7 +32,8 @@ Phase 1 is the app shell, the PWA baseline, the folder layout, and the shared Ty
 ├── src/
 │   ├── app/
 │   │   ├── api/
-│   │   │   └── .gitkeep
+│   │   │   ├── eta/route.ts
+│   │   │   └── nearby/route.ts
 │   │   ├── apple-icon.png
 │   │   ├── globals.css
 │   │   ├── icon.png
@@ -84,9 +90,9 @@ Phase 1 is the app shell, the PWA baseline, the folder layout, and the shared Ty
 | `src/lib/types` | Unified domain types. Import from `@/lib/types`. |
 | `src/lib/transit-apis/{kmb,ctb,mtr,gmb}` | Raw feed shapes and client interfaces. No HTTP. LWB shares the KMB feed and the `kmb` folder. |
 | `src/lib/maps` | Walk-time and map-module seam. Haversine is local. Google and OSRM are unwired stubs. |
-| `src/lib/data` | Persistence seam. Returns `{ status: "not-configured" }`. No driver. |
+| `src/lib/data` | Local JSON index loader. Filled by `npm run sync`. |
 | `src/services/routing` | `JourneyPlanner` contract only. No route search. |
-| `src/app/api` | Empty home for later route handlers. |
+| `src/app/api/eta`, `src/app/api/nearby` | Live proxies over the official feeds. |
 | `src/app/manifest.ts`, `public/sw.js` | PWA manifest and a service worker that precaches icons only. |
 
 ## Core types
@@ -191,9 +197,51 @@ cp -a /tmp/hk-smart-transit-scaffold/. .
 
 Resolved packages: `next` 16.4.6, `react` 19.3.0, `react-dom` 19.3.0, `tailwindcss` 4.3.3, `typescript` ^5, `eslint-config-next` 16.4.6.
 
+## Phase 2: static index and live proxies
+
+`npm run sync` writes `data/transit/index.json`. That file is gitignored. The handlers read it for stop coordinates, joint-route matching, and the MTR transfer graph. Realtime ETAs are not stored in the index.
+
+```bash
+npm run sync
+npm run sync -- --only kmb,mtr
+```
+
+The script downloads:
+
+- KMB/LWB route, stop, and route-stop lists from `https://data.etabus.gov.hk/v1/transport/kmb/`.
+- Citybus routes, route-stops, and stops from `https://rt.data.gov.hk/v2/transport/citybus/`, with a small pool of concurrent requests.
+- Green-minibus routes for HKI, KLN, and NT from `https://data.etagmb.gov.hk/`. Route numbers are stored with region and `route_id`. Requests run two at a time, with a gap, and HTTP 403 responses are retried.
+- MTR heavy rail from `https://opendata.mtr.com.hk/data/mtr_lines_and_stations.csv`. The CSV has line, direction (`DT`/`UT`), station code, names, and sequence. It has no latitude or longitude. The sync joins coordinates from OpenStreetMap subway stations whose `ref` equals the CSV station code, then builds ride edges and interchange stations for the transfer graph.
+
+`--only` accepts `kmb`, `ctb`, `mtr`, and `gmb`. A partial run keeps the other operators already in the file.
+
+### `/api/eta`
+
+Proxies the official feeds and returns `RealtimeDeparture` rows in `Asia/Hong_Kong`. A missing ETA stays null.
+
+| Query | What it calls |
+| --- | --- |
+| `?line=TWL&sta=ADM&lang=EN` | MTR next train. All 10 heavy-rail lines. Up to 4 trains per UP and DOWN, with `ttnt`, `plat`, and `dest`. `isdelay` and `status: 0` are returned as notices. |
+| `?route=101&stopId=KMB_STOP` | KMB/LWB ETA. If Citybus runs the same service (shared number and termini within 400 m), Citybus is queried in parallel and the rows are merged. Pass `operator=KMB` to skip the other company. A shared number with different termini, such as route 1, stays separate. |
+| `?operator=CTB&route=1&stopId=001027` | Citybus ETA. |
+| `?operator=GMB&stopId=20014489` | Green-minibus ETAs at a stop. Region and route code come from the index. |
+| `?operator=GMB&region=HKI&routeId=2006408&routeSeq=1&stopSeq=1` | One green-minibus boarding. |
+
+`kmbStopId` and `ctbStopId` set the two stops explicitly when a joint route does not share a stop id.
+
+### `/api/nearby`
+
+`?lat=22.28&lng=114.16&radiusM=400&limit=12`
+
+Needs the index. Returns the nearest stops across KMB/LWB, Citybus, green minibuses, and MTR, with straight-line distance and a walk estimate from the Phase 1 haversine provider (metres × 1.35 / 75, plus the traffic-light or MTR entry buffer). ETAs for those stops are fetched in parallel. Citybus has no all-routes stop ETA, so each Citybus stop is limited to 4 routes from the index.
+
+`/api/plan`, the journey search, the map, and Vercel deploy are still later phases. `CatchableJourneyResult` is unchanged and is what the planner should build from these departures.
+
 ## Scripts
 
 ```bash
+npm run sync
+npm test
 npm run dev
 npm run lint
 npx tsc --noEmit
@@ -201,7 +249,7 @@ npm run build
 npm run start
 ```
 
-`npm run lint`, `npx tsc --noEmit`, and `npm run build` pass on this scaffold. The production build prerenders `/`, `/manifest.webmanifest`, `/icon.png`, and `/apple-icon.png`. There is no `/api` route yet.
+`npm test` checks departure mapping and the eta/nearby query shape with fixtures, so a flaky official feed does not fail CI. `npm run lint`, `npx tsc --noEmit`, and `npm run build` pass. The production build prerenders `/`, `/manifest.webmanifest`, `/icon.png`, and `/apple-icon.png`. `/api/eta` and `/api/nearby` stay dynamic.
 
 The service worker is registered only when `NODE_ENV` is `production`. It precaches the PWA icons and does not cache navigations or `/api`.
 
@@ -209,8 +257,6 @@ The service worker is registered only when `NODE_ENV` is `production`. It precac
 
 These are not in this tree:
 
-- Data sync into SQLite (Drizzle or Prisma) or local JSON indexes, behind `src/lib/data`.
-- Route handlers `GET /api/eta`, `GET /api/nearby`, and `POST /api/plan`.
-- The fastest-arrival routing engine in `src/services/routing`, using the catchability rules above.
+- `POST /api/plan` and the fastest-arrival routing engine in `src/services/routing`.
 - Map UI (Leaflet + OpenStreetMap), swapping in Google or OSRM for walk time through `src/lib/maps`.
-- Vercel deploy configuration.
+- One-tap shortcut UI and Vercel deploy configuration.
